@@ -44,10 +44,9 @@ export function renderSettings() {
                             <span>📋</span> Bitki Sekmesi / Vazife Sayfası
                         </div>
                         <p class="text-[11px] text-slate-600 font-medium">
-                            Bitki sayfasında günlük vazifelerini görebilir ve tamamlayabilirsin. 00:00 saatinde 
-                            vazifeler kontrol edilir. Eğer Yazı, Kur'an ve Mütalaa vazifelerinden birer tane yapılmışsa 
-                            istikrar serisi muhafaza edilir. Ek vazife yapılmışsa seri artar. Vazifelerden biri 
-                            aksatılırsa seri sıfırlanır. 10 Faz, 10 Kuru temsil eder. 
+                            Bitki sayfasında günlük vazifelerini görebilir ve tamamlayabilirsin. Fazlar 3'er aşamalı ilerler ve kur sistemine bağlı değildir.
+                            Yazı, Kur'an ve Mütalaa asıl vazifelerinden birer tane yapıldığında seri 1 gün artar ve faz korunur; bunların yanında ek vazife de yapılırsa hem seri artar hem faz atlanır.
+                            Bu 3 asıl vazifeden biri dahi aksatılırsa seri sıfırlanır ve faz bir kademe düşer. Meyve fazı 3 ile sınırlı kalmadan devam eder.
                         </p>
                     </div>
 

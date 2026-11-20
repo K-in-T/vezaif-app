@@ -1,7 +1,5 @@
 import { db } from '../firebase-config.js';
-const { doc, getDoc, setDoc, updateDoc } = window.firebaseModules;
-// where ve query kaldırıldı, hata ihtimali tamamen ortadan kaldırıldı
-const { collection, getDocs } = window.firebaseModules;
+const { doc, getDoc, setDoc, updateDoc, collection, getDocs } = window.firebaseModules;
 
 export let state = {
     user: null,
@@ -21,15 +19,13 @@ export let state = {
     isLoadingStudents: false
 };
 
-// Rastgele harf ve sayılardan oluşan referans kodu üreteci
 function generateReferralCode() {
     return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
 export async function loadStudents() {
     if (state.isLoadingStudents) return;
-    
-    // Sadece sorumlu kullanıcılar bu veriyi çekebilmeli
+
     if (state.role !== 'sorumlu') {
         state.students = [];
         return;
@@ -45,13 +41,11 @@ export async function loadStudents() {
             return;
         }
 
-        // Tüm kullanıcıları çekip Javascript içinde sorumlunun koduyla (referredBy) eşleşenleri filtreliyoruz
         const querySnapshot = await getDocs(collection(db, "users"));
-        
+
         state.students = [];
         querySnapshot.forEach((docSnap) => {
             const data = docSnap.data();
-            // Kendisi haricinde ve sadece bu sorumlunun referans koduna sahip talebeleri listeye ekle
             if (docSnap.id !== state.user?.uid && data.referredBy === currentRefCode) {
                 state.students.push({
                     id: docSnap.id,
@@ -61,7 +55,7 @@ export async function loadStudents() {
         });
     } catch (error) {
         console.error("Talebe listesi çekilirken hata oluştu:", error.message);
-        state.students = []; 
+        state.students = [];
     } finally {
         state.isLoadingStudents = false;
     }
@@ -83,7 +77,7 @@ export function showNotification(message, type = 'error') {
         type === 'error' ? 'bg-red-950/90 text-red-200 border-red-800' : 'bg-emerald-950/90 text-emerald-200 border-emerald-800'
     }`;
     banner.innerText = message;
-    
+
     document.body.appendChild(banner);
     setTimeout(() => {
         banner.style.opacity = '0';
@@ -95,7 +89,7 @@ export async function saveUserData() {
     if (!state.user) return;
     try {
         const userDocRef = doc(db, "users", state.user.uid);
-        await updateDoc(userDocRef, {
+        updateDoc(userDocRef, {
             streak: state.streak,
             consecutiveFailures: state.consecutiveFailures,
             treeState: state.treeState,
@@ -106,7 +100,7 @@ export async function saveUserData() {
             tasks: state.tasks,
             completedHistory: state.completedHistory,
             journals: state.journals
-        });
+        }).catch(err => console.warn("Çevrim dışı senkronizasyon kuyruğu:", err));
     } catch (error) {
         console.error("Veri kaydedilirken hata:", error);
     }
@@ -128,20 +122,17 @@ export async function loadUserData(userUid) {
             state.streak = data.streak || 0;
             state.referredBy = data.referredBy || null;
 
-            // Eğer kullanıcı sorumlu ise ve veritabanında kodu yoksa yeni bir tane üretip kaydedelim
             if (state.role === 'sorumlu') {
                 if (data.referralCode) {
                     state.referralCode = data.referralCode;
                 } else {
                     state.referralCode = generateReferralCode();
-                    await updateDoc(userRef, { referralCode: state.referralCode });
+                    updateDoc(userRef, { referralCode: state.referralCode }).catch(console.error);
                 }
             } else {
                 state.referralCode = data.referralCode || null;
             }
-
         } else {
-            // Yeni kullanıcı ilk defa oluşturuluyorsa (Kayıt ekranında zaten setDoc yapılıyor ama güvenlik amaçlı)
             const generatedCode = generateReferralCode();
             const defaultUserData = {
                 email: state.user ? state.user.email : '',

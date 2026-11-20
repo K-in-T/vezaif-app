@@ -1,17 +1,15 @@
 import { auth, db } from '../firebase-config.js';
 const { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = window.firebaseModules;
-const { doc, setDoc, getDoc } = window.firebaseModules; // Firestore doküman işlemleri için
+const { doc, setDoc, getDoc } = window.firebaseModules;
 
-import { state, loadUserData, showNotification } from './state.js';
+import { state, loadUserData, showNotification, loadStudents } from './state.js';
 import { renderDashboard, processDailyCheck } from './dashboard.js';
 import { renderCurriculumTab } from './mufredat.js';
 import { renderJournalTab } from './gunluk.js';
 import { renderAwards } from './kazanimlar.js';
 import { renderSupervisor } from './sorumlu.js';
 import { renderSettings } from './ayarlar.js';
-import { loadStudents } from './state.js';
 
-// Şık Giriş / Kayıt Ekranı Tasarımı (Referans Alanı Kayıt Moduna Taşındı)
 function renderLoginScreen() {
     return `
         <div class="flex items-center justify-center w-full h-screen bg-stone-100 p-4">
@@ -34,15 +32,14 @@ function renderLoginScreen() {
                         <label class="block text-xs font-black text-slate-700 mb-1 uppercase tracking-wider">Şifre</label>
                         <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-3 text-slate-800 text-sm focus:outline-none focus:border-emerald-500 font-medium">
                     </div>
-                    
-                    <!-- SADECE KAYIT OLURKEN GÖSTERİLECEK REFERANS KODU ALANI -->
+
                     <div id="referral-field-container" class="hidden">
                         <label class="block text-xs font-bold text-slate-700 mb-1">Referans Kodu (Varsa)</label>
                         <input type="text" id="signup-referral" placeholder="Örn: A1B2C3" class="w-full bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-500 uppercase">
                     </div>
 
                     <button type="submit" id="auth-submit-btn" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-white font-black border-2 border-emerald-600 border-b-4 border-b-emerald-700 rounded-2xl text-sm transition-all shadow-md active:translate-y-0.5">Giriş Yap</button>
-                    
+
                     <div class="text-center pt-2">
                         <button type="button" onclick="toggleAuthMode()" class="text-xs font-bold text-emerald-700 hover:underline">
                             Hesabınız yok mu? <span id="auth-mode-text" class="underline font-black">Kayıt Olun</span>
@@ -54,7 +51,6 @@ function renderLoginScreen() {
     `;
 }
 
-// Giriş ve Kayıt modları arasında geçiş için yardımcı değişken
 window.isRegisterMode = false;
 window.toggleAuthMode = function() {
     window.isRegisterMode = !window.isRegisterMode;
@@ -66,13 +62,13 @@ window.toggleAuthMode = function() {
 
     if (window.isRegisterMode) {
         nameContainer.classList.remove('hidden');
-        referralContainer.classList.remove('hidden'); // Kayıtta referans kodu görünür
+        referralContainer.classList.remove('hidden');
         nameInput.required = true;
         submitBtn.textContent = "Kayıt Ol";
         modeText.textContent = "Giriş Yap";
     } else {
         nameContainer.classList.add('hidden');
-        referralContainer.classList.add('hidden'); // Girişte referans kodu gizlenir
+        referralContainer.classList.add('hidden');
         nameInput.required = false;
         submitBtn.textContent = "Giriş Yap";
         modeText.textContent = "Kayıt Ol";
@@ -83,7 +79,7 @@ export function render() {
     const mainElement = document.querySelector('main');
     const currentScrollTop = mainElement ? mainElement.scrollTop : 0;
     const app = document.getElementById('app');
-    
+
     if (!state.user) {
         app.innerHTML = renderLoginScreen();
         return;
@@ -130,15 +126,16 @@ export function render() {
 }
 
 window.render = render;
-window.switchTab = async function(tab) { 
-    state.activeTab = tab; 
-    if (tab === 'sorumlu-paneli' && state.role === 'sorumlu') {
+window.switchTab = async function(tab) {
+    state.activeTab = tab;
+    if (tab === 'dashboard') {
+        await processDailyCheck();
+    } else if (tab === 'sorumlu-paneli' && state.role === 'sorumlu') {
         await loadStudents();
     }
-    render(); 
+    render();
 };
 
-// E-posta adresinin geçerli olup olmadığını (örn: kullanici@domain.com) denetleyen regex fonksiyonu
 function isValidEmail(email) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
@@ -153,7 +150,6 @@ window.handleAuth = async function(e) {
     const referralInput = document.getElementById('signup-referral');
     const referralCode = referralInput ? referralInput.value.trim().toUpperCase() : '';
 
-    // E-posta format denetimi
     if (!isValidEmail(email)) {
         showNotification("Lütfen geçerli bir e-posta adresi girin (örn: isim@site.com)", "error");
         return;
@@ -165,16 +161,14 @@ window.handleAuth = async function(e) {
                 showNotification("Lütfen ad ve soyadınızı girin.", "error");
                 return;
             }
-            // Kayıt Olma İşlemi
             const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
             const user = userCredential.user;
-            
-            // Kullanıcı dokümanına ad soyad ve bağlı olduğu sorumlu kodunu kaydedelim
+
             await setDoc(doc(db, "users", user.uid), {
                 email: email,
                 fullName: fullName,
                 role: "normal",
-                referredBy: referralCode || null, // Kayıtta girilen referans kodu
+                referredBy: referralCode || null,
                 treePhase: "tohum1",
                 streak: 0,
                 tasks: [],
@@ -184,7 +178,6 @@ window.handleAuth = async function(e) {
             await loadUserData(user.uid);
             showNotification("Hesabınız başarıyla oluşturuldu!", "success");
         } else {
-            // Giriş Yapma İşlemi
             await signInWithEmailAndPassword(auth, email, pass);
             showNotification("Giriş yapıldı!", "success");
         }

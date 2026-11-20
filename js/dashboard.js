@@ -2,7 +2,13 @@ import { state, saveUserData, getTodayString, showNotification } from './state.j
 import { db } from '../firebase-config.js';
 
 const { doc, updateDoc } = window.firebaseModules;
-const BASE_PHASES = ['tohum1', 'tohum2', 'filiz1', 'filiz2', 'fide1', 'fide2', 'cicek1', 'cicek2', 'meyve1', 'meyve2'];
+
+const FIXED_THREE_STEP_PHASES = [
+    'tohum1', 'tohum2', 'tohum3',
+    'filiz1', 'filiz2', 'filiz3',
+    'fide1',  'fide2',  'fide3',
+    'cicek1', 'cicek2', 'cicek3'
+];
 
 const CATEGORY_OPTIONS = [
     "Kur'ân-ı Kerim",
@@ -16,115 +22,181 @@ const CATEGORY_OPTIONS = [
 
 function getPhaseLevelIndex(phase) {
     if (!phase) return 0;
-    const index = BASE_PHASES.indexOf(phase);
-    return index !== -1 ? index : 0;
+
+    const fixedIdx = FIXED_THREE_STEP_PHASES.indexOf(phase);
+    if (fixedIdx !== -1) return fixedIdx;
+
+    if (phase.startsWith('meyve')) {
+        const num = parseInt(phase.replace('meyve', ''), 10);
+        if (!Number.isNaN(num) && num >= 1) {
+            return FIXED_THREE_STEP_PHASES.length + (num - 1);
+        }
+        return FIXED_THREE_STEP_PHASES.length;
+    }
+
+    return 0;
 }
 
 function getPhaseString(index) {
-    if (index < 0) index = 0;
-    if (index < BASE_PHASES.length) return BASE_PHASES[index];
-    return `meyve${(index - BASE_PHASES.length) + 1}`;
+    const safeIndex = Math.max(0, Number.isFinite(index) ? Math.floor(index) : 0);
+
+    if (safeIndex < FIXED_THREE_STEP_PHASES.length) {
+        return FIXED_THREE_STEP_PHASES[safeIndex];
+    }
+
+    const meyveStep = safeIndex - FIXED_THREE_STEP_PHASES.length + 1;
+    return `meyve${meyveStep}`;
 }
 
 export function getTreePhaseDisplay(phase) {
-    if (!phase) phase = 'tohum1';
-    if (phase.startsWith('tohum')) {
-        const sub = phase.replace('tohum', '');
-        return { icon: '🌰', title: `Tohum Fazı ${sub}`, desc: 'İlim yolculuğunun ilk adımları, toprak altındaki hazırlık.', kur: sub === '1' ? '1. Kur' : '2. Kur' };
-    } else if (phase.startsWith('filiz')) {
-        const sub = phase.replace('filiz', '');
-        return { icon: '🌱', title: `Filiz Fazı ${sub}`, desc: 'İstikrarla birlikte ilim fidanı topraktan baş gösteriyor.', kur: sub === '1' ? '3. Kur' : '4. Kur' };
-    } else if (phase.startsWith('fide')) {
-        const sub = phase.replace('fide', '');
-        return { icon: '🌿', title: `Fide Fazı ${sub}`, desc: 'Kökler sağlamlaşıyor, fidan boy atmaya başladı.', kur: sub === '1' ? '5. Kur' : '6. Kur' };
-    } else if (phase.startsWith('cicek')) {
-        const sub = phase.replace('cicek', '');
-        return { icon: '🌸', title: `Çiçek Fazı ${sub}`, desc: 'Gayretler meyve vermeye başladı, manevi manzaralar açılıyor.', kur: sub === '1' ? '7. Kur' : '8. Kur' };
-    } else if (phase.startsWith('meyve')) {
-        const sub = phase.replace('meyve', '');
-        return { icon: '🍎', title: `Meyve Fazı ${sub}`, desc: 'Zirve ilim ve olgunluk dönemi, istikrarın en güzel meyvesi.', kur: sub === '1' ? '9. Kur' : '10. Kur' };
+    const normalized = phase || 'tohum1';
+    const idx = getPhaseLevelIndex(normalized);
+    const stepInGroup = (idx % 3) + 1;
+
+    if (normalized.startsWith('tohum')) {
+        return {
+            icon: '🌰',
+            title: `Tohum Fazı ${stepInGroup}`,
+            desc: 'İlim yolculuğunun ilk adımları, toprak altındaki hazırlık (3 aşama).'
+        };
     }
-    return { icon: '🌳', title: 'İlim Ağacı', desc: 'Gelişimi sürdürün.', kur: '1. Kur' };
+    if (normalized.startsWith('filiz')) {
+        return {
+            icon: '🌱',
+            title: `Filiz Fazı ${stepInGroup}`,
+            desc: 'İstikrarla birlikte ilim fidanı topraktan baş gösteriyor (3 aşama).'
+        };
+    }
+    if (normalized.startsWith('fide')) {
+        return {
+            icon: '🌿',
+            title: `Fide Fazı ${stepInGroup}`,
+            desc: 'Kökler sağlamlaşıyor, fidan boy atmaya başladı (3 aşama).'
+        };
+    }
+    if (normalized.startsWith('cicek')) {
+        return {
+            icon: '🌸',
+            title: `Çiçek Fazı ${stepInGroup}`,
+            desc: 'Gayretler meyve vermeye başladı, manevi manzaralar açılıyor (3 aşama).'
+        };
+    }
+    if (normalized.startsWith('meyve')) {
+        const meyveNo = Math.max(1, idx - FIXED_THREE_STEP_PHASES.length + 1);
+        return {
+            icon: '🍎',
+            title: `Meyve Fazı ${meyveNo}`,
+            desc: `Olgunluk ve istikrar meyvesi — ${meyveNo}. meyve aşaması.`
+        };
+    }
+
+    return {
+        icon: '🌳',
+        title: 'İlim Ağacı',
+        desc: 'Gelişimi sürdürün.'
+    };
 }
 
-// GÜN KONTROLÜ VE KONTROL EDİLDİĞİNDE (GÜN ATLATILDIĞINDA) GEÇMİŞE İŞLEME
+function isKuranTask(task) {
+    return task.category === "Kur'an" || task.category === "Kur'ân-ı Kerim";
+}
+
+function isMutalaaTask(task) {
+    return (
+        task.category === "Mütalaa" ||
+        task.category === "Risale-i Nur Mütalaası" ||
+        task.category === "Arapça"
+    );
+}
+
+function isYaziTask(task) {
+    return (
+        task.category === "Yazı" ||
+        task.category === "Yazı Çalışması" ||
+        task.category === "Osmanlıca"
+    );
+}
+
+// GÜN KONTROLÜ: Seri ve Faz Güncellemesi
 export async function processDailyCheck() {
     const today = getTodayString();
-    
-    // Eğer son kontrol edilen tarih bugünden farklıysa (gece 00:00 veya test butonuyla tetiklendiğinde)
+
     if (state.lastCheckDate && state.lastCheckDate !== today) {
         const tasks = state.tasks || [];
         const checkDateToRecord = state.lastCheckDate || today;
 
         const completedTasks = tasks.filter(t => t.completed);
         const uncompletedTasks = tasks.filter(t => !t.completed);
-        
-        const hasKuran = completedTasks.some(t => t.category === "Kur'an" || t.category === "Kur'ân-ı Kerim");
-        const hasMutalaa = completedTasks.some(t => t.category === "Mütalaa" || t.category === "Risale-i Nur Mütalaası" || t.category === "Arapça");
-        const hasYazi = completedTasks.some(t => t.category === "Yazı" || t.category === "Yazı Çalışması" || t.category === "Osmanlıca");
-        
+
+        const hasKuran = completedTasks.some(isKuranTask);
+        const hasMutalaa = completedTasks.some(isMutalaaTask);
+        const hasYazi = completedTasks.some(isYaziTask);
+
+        // 3 asıl vazifenin her birinden en az bir tane yapılmış mı?
         const coreCategoriesMet = hasKuran && hasMutalaa && hasYazi;
-        const hasExtraTask = completedTasks.length > 3 || completedTasks.some(t => t.isPersonal || t.category === "Ezber" || t.category === "Ezber Çalışması" || t.category === "Özel");
+
+        // 3 asıl vazife dışında ek vazife yapılmış mı?
+        const extraCompletedTasks = completedTasks.filter(
+            t => !isKuranTask(t) && !isMutalaaTask(t) && !isYaziTask(t)
+        );
+        const hasExtraTask = extraCompletedTasks.length > 0 || completedTasks.length > 3;
 
         let currentIndex = getPhaseLevelIndex(state.treePhase || 'tohum1');
 
         if (coreCategoriesMet) {
+            // 3 asıl vazife yapılmışsa seri her durumda +1 atlar
+            state.streak = (state.streak || 0) + 1;
+
+            // Ek vazife de yapılmışsa faz atlar, yapılmamışsa faz korunur
             if (hasExtraTask) {
-                state.streak = (state.streak || 0) + 1;
-                currentIndex++;
+                currentIndex += 1;
             }
         } else {
+            // 3 asıl vazifeden biri dahi aksatılmışsa seri sıfırlanır ve faz 1 kademe düşer
             state.streak = 0;
-            currentIndex = 0;
+            currentIndex = Math.max(0, currentIndex - 1);
         }
 
         state.treePhase = getPhaseString(currentIndex);
-        
+
         if (!state.completedHistory) state.completedHistory = [];
 
-        // 1. O gün tamamlananları "completed: true" olarak arşive ekle
         completedTasks.forEach(task => {
-            state.completedHistory.push({ 
-                ...task, 
+            state.completedHistory.push({
+                ...task,
                 completed: true,
-                completedAt: checkDateToRecord 
+                completedAt: checkDateToRecord
             });
         });
 
-        // 2. O gün tamamlanmayanları da "completed: false" olarak arşive (geçmişe) ekle
         uncompletedTasks.forEach(task => {
-            state.completedHistory.push({ 
-                ...task, 
+            state.completedHistory.push({
+                ...task,
                 completed: false,
-                completedAt: checkDateToRecord 
+                completedAt: checkDateToRecord
             });
         });
 
-        // Günün vazifelerini sıfırla veya yeni güne devret (isterseniz tamamlanmayanlar listede kalabilir veya temizlenebilir)
-        // İstediğiniz mantık gereği kontrol edilenler geçmişe gittiği için aktif listeden çıkarıyoruz:
-        state.tasks = []; 
+        state.tasks = [];
         state.lastCheckDate = today;
-        
+
         await saveUserData();
     } else if (!state.lastCheckDate) {
         state.lastCheckDate = today;
     }
 }
 
-// TEST İÇİN: Tarihi 1 gün geriye çekip processDailyCheck fonksiyonunu tetikleyen buton fonksiyonu
 window.testSimulateMidnight = async function() {
     const d = new Date();
     d.setDate(d.getDate() - 1);
     state.lastCheckDate = d.toISOString().split('T')[0];
-    
+
     await processDailyCheck();
-    showNotification("🌙 Test: Gün kontrolü yapıldı, tamamlanan ve tamamlanmayan tüm vazifeler geçmişe işlendi!", "success");
+    showNotification("🌙 Test: Gün kontrolü yapıldı, seri, faz ve arşiv güncellendi!", "success");
     window.render();
 };
 
 export function renderDashboard() {
-    processDailyCheck();
-
     const treeInfo = getTreePhaseDisplay(state.treePhase || 'tohum1');
 
     const activeTasks = (state.tasks || []).filter(task => {
@@ -135,7 +207,6 @@ export function renderDashboard() {
     return `
         <div class="max-w-3xl mx-auto space-y-6 animate-fadeIn pb-12">
             <div class="bg-white border-2 border-stone-200 border-b-4 border-b-stone-300 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
-                
                 <div class="flex items-center gap-4 w-full md:w-auto">
                     <div class="w-14 h-14 rounded-2xl bg-emerald-100 border-2 border-emerald-300 border-b-4 border-b-emerald-400 flex items-center justify-center text-3xl shadow-sm shrink-0">
                         ${treeInfo.icon}
@@ -159,25 +230,23 @@ export function renderDashboard() {
                         ℹ️
                     </button>
                 </div>
-
             </div>
 
             ${window.showPhaseModal ? `
                 <div class="bg-sky-50 border-2 border-sky-300 border-b-4 border-b-sky-400 rounded-3xl p-6 space-y-3 text-xs text-sky-900 animate-fadeIn shadow-sm">
                     <div class="flex justify-between items-center font-black border-b-2 border-sky-200 pb-2">
-                        <span class="text-sm">🌳 İlim Ağacı Faz Basamakları (10 Kur - 2'şer Seviye)</span>
+                        <span class="text-sm">🌳 İlim Ağacı Faz Basamakları (3'er Aşama)</span>
                     </div>
                     <ul class="space-y-2 pl-4 list-disc font-medium">
-                        <li><strong>Tohum Fazı (1, 2):</strong> 1. ve 2. Kur hazırlık evreleri.</li>
-                        <li><strong>Filiz Fazı (1, 2):</strong> 3. ve 4. Kur topraktan baş gösterme evreleri.</li>
-                        <li><strong>Fide Fazı (1, 2):</strong> 5. ve 6. Kur kökleşme ve boy atma evreleri.</li>
-                        <li><strong>Çiçek Fazı (1, 2):</strong> 7. ve 8. Kur manevi çiçek açma evreleri.</li>
-                        <li><strong>Meyve Fazı (1, 2):</strong> 9. ve 10. Kur zirve ilim ve olgunluk evreleri.</li>
+                        <li><strong>Tohum Fazı (1, 2, 3):</strong> Başlangıç ve hazırlık aşamaları.</li>
+                        <li><strong>Filiz Fazı (1, 2, 3):</strong> İlk filizlenme ve istikrar aşamaları.</li>
+                        <li><strong>Fide Fazı (1, 2, 3):</strong> Kökleşme ve gelişme aşamaları.</li>
+                        <li><strong>Çiçek Fazı (1, 2, 3):</strong> Açılım ve verimlilik aşamaları.</li>
+                        <li><strong>Meyve Fazı (1, 2, 3...):</strong> 3'le sınırlı kalmadan seri gibi devam eden meyve aşamaları.</li>
                     </ul>
                 </div>
             ` : ''}
 
-            <!-- GÜNÜN VAZİFELERİ LİSTESİ -->
             <div class="bg-white border-2 border-stone-200 border-b-4 border-b-stone-300 rounded-3xl p-6 md:p-8 space-y-6 shadow-sm">
                 <div class="flex justify-between items-center flex-wrap gap-4">
                     <div>
@@ -185,11 +254,6 @@ export function renderDashboard() {
                         <p class="text-xs text-slate-500 font-medium">"İki günü eşit olan ziyandadır."</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <!--  ############# TEST BUTONU ###############
-                        <button onclick="testSimulateMidnight()" class="px-3.5 py-2 bg-purple-500 hover:bg-purple-400 text-white border-2 border-purple-600 border-b-4 border-b-purple-700 rounded-2xl text-xs font-black transition-all active:translate-y-0.5 shadow-sm flex items-center gap-1.5" title="Gün Kontrolünü ve Atlatmayı Simüle Et">
-                            <span>🌙</span> Gün Atlat (Test)
-                        </button>
-                        -->
                         <button onclick="switchTab('müfredat')" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-amber-950 border-2 border-amber-500 border-b-4 border-b-amber-600 rounded-2xl text-xs font-black transition-all active:translate-y-0.5 shadow-sm flex items-center gap-1.5">
                             <span>📖</span> Kur Listesi
                         </button>
@@ -219,7 +283,6 @@ export function renderDashboard() {
             </div>
         </div>
 
-        <!-- VAZİFE DÜZENLEME MODALI -->
         ${window.editingTask ? `
             <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
                 <div class="bg-white border-2 border-stone-200 border-b-4 border-b-stone-300 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-xl">
@@ -260,8 +323,7 @@ window.togglePhaseModal = function() {
 
 window.toggleTaskComplete = async function(taskId) {
     if (!taskId) return;
-    
-    // Sadece yerel olarak kutucuk işaretlenir/kaldırılır, hemen arşive gitmez!
+
     state.tasks = state.tasks.map(t => {
         if (String(t.id) === String(taskId)) {
             return { ...t, completed: !t.completed };
@@ -321,7 +383,7 @@ window.saveEditedTask = async function() {
 
     const titleInput = document.getElementById('edit-task-title');
     const categorySelect = document.getElementById('edit-task-category');
-    
+
     const newTitle = titleInput ? titleInput.value.trim() : '';
     const newCategory = categorySelect ? categorySelect.value : 'Özel';
 
