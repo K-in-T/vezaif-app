@@ -19,6 +19,14 @@ window.setHistoryStatusFilter = function(status) {
     window.render();
 };
 
+// Vazifenin kur vazifesi olup olmadığını kontrol eden yardımcı fonksiyon
+function isCurriculumTask(task) {
+    if (!task) return false;
+    if (task.isPersonal) return false;
+    if (String(task.id || '').startsWith('custom_')) return false;
+    return Boolean(task.curriculumId);
+}
+
 export function renderAwards() {
     const historyCompleted = state.completedHistory || [];
 
@@ -69,14 +77,15 @@ export function renderAwards() {
         "Özel": 10
     };
 
+    // Sadece kur vazifeleri tamamlandıkça ilerleme çubukları güncellenir
+    const curriculumCompletedHistory = historyCompleted.filter(t => t.completed && isCurriculumTask(t));
+
     const categoriesList = ["Kur'an", "Mütalaa", "Yazı", "Ezber", "Özel"];
     const categoryStats = categoriesList.map(cat => {
-        const catCompleted = historyCompleted.filter(t =>
-            t.completed && (
-                t.category === cat ||
-                (cat === 'Mütalaa' && (t.category === 'Arapça' || t.category.toLowerCase().includes('mütalaa'))) ||
-                (cat === 'Yazı' && (t.category === 'Osmanlıca'))
-            )
+        const catCompleted = curriculumCompletedHistory.filter(t =>
+            t.category === cat ||
+            (cat === 'Mütalaa' && (t.category === 'Arapça' || (t.category && t.category.toLowerCase().includes('mütalaa')))) ||
+            (cat === 'Yazı' && (t.category === 'Osmanlıca'))
         ).length;
 
         const target = maxTargets[cat] || 10;
