@@ -21,11 +21,42 @@
     <!-- Firebase SDK (CDN) -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-      import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-      import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        signOut,
+        onAuthStateChanged,
+        signInWithPopup,
+        GoogleAuthProvider
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        updateDoc,
+        collection,
+        getDocs
+      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
       
-      // Bunları app.js içinde global kullanabilmek için window'a aktarıyoruz
-      window.firebaseModules = { initializeApp, getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, getFirestore, doc, getDoc, setDoc, updateDoc, collection, getDocs };
+      window.firebaseModules = {
+        initializeApp,
+        getAuth,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        signOut,
+        onAuthStateChanged,
+        signInWithPopup,
+        GoogleAuthProvider,
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        updateDoc,
+        collection,
+        getDocs
+      };
     </script>
 </head>
 <body class="bg-stone-900 text-stone-100 font-sans w-screen h-screen overflow-hidden m-0 p-0">
@@ -34,29 +65,3 @@
     <script type="module" src="js/app.js"></script>
 </body>
 </html>
-
-<!--
-    TODO:
-        [x] Ağacın durumlarının görünümü
-
-        [] Kur listesinin günlük vazifeler olarak güncellenmesi 
-            [x] Yönerge ve bilgi maddelerinin güncellenmesi
-            [x] Unutulan vazifelerin tekrar alınabilmesi
-
-        [x] Bir vazifenin kaç defa tamamlandığının sayılması ve gösterilmesi
-
-        [] Bildirim sistemi (Vazife hatırlatmaları, Ödül bildirimleri)
-
-        [x] Mobil uyumluluk ve PWA desteği
-
-        [] Performans optimizasyonu (Lazy loading, Kod bölme)
-        
-        [x Sekmelerin kodları ayrı, müfredatın kodları ayrı, giriş (auth) sayfasının kodları ayrı dosyalarda düzenli durabilir mi
-
-    Yayın domain adresi: vezaif.vercel.app
-
-    Kodu internette güncellemek için terminalde:
-        git add .
-        git commit -m "(güncelleme başlığı)"
-        git push origin main
--->
