@@ -13,7 +13,7 @@ import { state, loadUserData, showNotification, loadStudents } from './state.js'
 import { renderDashboard, processDailyCheck } from './dashboard.js';
 import { renderCurriculumTab } from './mufredat.js';
 import { renderJournalTab } from './gunluk.js';
-import { renderAwards } from './kazanimlar_3.js';
+import { renderAwards } from './kazanimlar.js';
 import { renderSupervisor } from './sorumlu.js';
 import { renderSettings } from './ayarlar.js';
 
