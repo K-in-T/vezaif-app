@@ -1,13 +1,16 @@
 import { auth, db } from '../firebase-config.js';
+
 const {
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
     signOut,
     onAuthStateChanged,
     signInWithPopup,
-    GoogleAuthProvider
-} = window.firebaseModules;
-const { doc, setDoc, getDoc } = window.firebaseModules;
+    GoogleAuthProvider,
+    doc,
+    setDoc,
+    getDoc
+} = window.firebaseModules || {};
 
 import { state, loadUserData, showNotification, loadStudents } from './state.js';
 import { renderDashboard, processDailyCheck } from './dashboard.js';
