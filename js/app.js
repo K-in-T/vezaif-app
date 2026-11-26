@@ -1,12 +1,19 @@
 import { auth, db } from '../firebase-config.js';
-const { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = window.firebaseModules;
+const {
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    signInWithPopup,
+    GoogleAuthProvider
+} = window.firebaseModules;
 const { doc, setDoc, getDoc } = window.firebaseModules;
 
 import { state, loadUserData, showNotification, loadStudents } from './state.js';
 import { renderDashboard, processDailyCheck } from './dashboard.js';
 import { renderCurriculumTab } from './mufredat.js';
 import { renderJournalTab } from './gunluk.js';
-import { renderAwards } from './kazanimlar.js';
+import { renderAwards } from './kazanimlar_3.js';
 import { renderSupervisor } from './sorumlu.js';
 import { renderSettings } from './ayarlar.js';
 
@@ -39,13 +46,29 @@ function renderLoginScreen() {
                     </div>
 
                     <button type="submit" id="auth-submit-btn" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-white font-black border-2 border-emerald-600 border-b-4 border-b-emerald-700 rounded-2xl text-sm transition-all shadow-md active:translate-y-0.5">Giriş Yap</button>
-
-                    <div class="text-center pt-2">
-                        <button type="button" onclick="toggleAuthMode()" class="text-xs font-bold text-emerald-700 hover:underline">
-                            Hesabınız yok mu? <span id="auth-mode-text" class="underline font-black">Kayıt Olun</span>
-                        </button>
-                    </div>
                 </form>
+
+                <div class="relative flex items-center py-1">
+                    <div class="flex-grow border-t border-stone-200"></div>
+                    <span class="mx-3 text-[11px] font-bold uppercase text-slate-400">veya</span>
+                    <div class="flex-grow border-t border-stone-200"></div>
+                </div>
+
+                <button type="button" onclick="handleGoogleSignIn()" id="google-signin-btn" class="w-full py-3 bg-white hover:bg-stone-50 text-slate-700 font-black border-2 border-stone-200 border-b-4 border-b-stone-300 rounded-2xl text-xs transition-all shadow-sm active:translate-y-0.5 flex items-center justify-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.72z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+                    </svg>
+                    <span>Google ile Giriş Yap</span>
+                </button>
+
+                <div class="text-center pt-1">
+                    <button type="button" onclick="toggleAuthMode()" class="text-xs font-bold text-emerald-700 hover:underline">
+                        Hesabınız yok mu? <span id="auth-mode-text" class="underline font-black">Kayıt Olun</span>
+                    </button>
+                </div>
             </div>
         </div>
     `;
@@ -140,6 +163,53 @@ function isValidEmail(email) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
 }
+
+window.handleGoogleSignIn = async function() {
+    try {
+        if (!signInWithPopup || !GoogleAuthProvider) {
+            showNotification("Google giriş modülü yüklenemedi.", "error");
+            return;
+        }
+
+        const provider = new GoogleAuthProvider();
+        const userCredential = await signInWithPopup(auth, provider);
+        const user = userCredential.user;
+        state.user = user;
+
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (!userSnap.exists()) {
+            const referralInput = document.getElementById('signup-referral');
+            const referralCode = referralInput ? referralInput.value.trim().toUpperCase() : '';
+
+            await setDoc(userRef, {
+                email: user.email || '',
+                fullName: user.displayName || '',
+                role: "normal",
+                referredBy: referralCode || null,
+                treePhase: "tohum1",
+                streak: 0,
+                tasks: [],
+                completedHistory: []
+            }, { merge: true });
+        } else if (user.displayName && !userSnap.data().fullName) {
+            await setDoc(userRef, { fullName: user.displayName }, { merge: true });
+        }
+
+        await loadUserData(user.uid);
+        await processDailyCheck();
+        showNotification("Google ile giriş yapıldı!", "success");
+        render();
+    } catch (err) {
+        console.error("Google Auth hatası:", err);
+        if (err.code === 'auth/popup-closed-by-user') {
+            showNotification("Google giriş penceresi kapatıldı.", "error");
+        } else {
+            showNotification("Google ile giriş yapılamadı.", "error");
+        }
+    }
+};
 
 window.handleAuth = async function(e) {
     e.preventDefault();
