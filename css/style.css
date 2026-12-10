@@ -268,6 +268,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .app-logo {
@@ -283,6 +284,19 @@ body {
   background: rgba(255, 255, 255, 0.06);
   padding: 4px 10px;
   border-radius: 20px;
+}
+
+.header-xp-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  padding: 4px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.15);
+  white-space: nowrap;
 }
 
 .icon-btn {
@@ -568,20 +582,22 @@ body {
   }
 }
 
-/* SEKME 2: VAZİFE ZİNCİRİ — DAİRESEL MERKEZ + KENDİ YÖNÜNE GENİŞLEYEN DALLAR */
+/* SEKME 2: VAZİFE ZİNCİRİ — DAİRESEL MERKEZ + ORGANİK DALLAR */
 .chain-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 12px 18px;
-  background: rgba(0, 0, 0, 0.82);
-  border-bottom: 1px solid var(--glass-border);
+  background: transparent;
+  border-bottom: none;
   gap: 10px;
+  z-index: 10;
 }
 
 .chain-hint {
   font-size: 0.78rem;
   color: var(--text-muted);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 .btn-add-task {
@@ -594,13 +610,14 @@ body {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.25);
 }
 
 .chain-viewport {
   flex: 1;
   overflow: auto;
   position: relative;
-  padding: 32px 16px 80px;
+  padding: 16px 16px 80px;
 }
 
 .chain-svg {
@@ -708,7 +725,7 @@ body {
 .directional-branch {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 18px;
   z-index: 2;
   align-items: flex-start;
 }
@@ -738,15 +755,15 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 28px;
 }
 
 .subtasks-row {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 8px;
-  max-width: 240px;
+  gap: 18px;
+  max-width: none;
 }
 
 .task-box {

@@ -114,6 +114,15 @@ function listenUserTasks(uid) {
   unsubscribeTasks = onSnapshot(q, async (snapshot) => {
     tasks = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
 
+    // Kazanılan toplam XP puanını header'da güncelle
+    const totalEarnedXp = tasks
+      .filter((t) => t.completed)
+      .reduce((sum, t) => sum + Number(t.xp || 0), 0);
+    const headerXpEl = document.getElementById("header-total-xp");
+    if (headerXpEl) {
+      headerXpEl.textContent = `${totalEarnedXp} XP`;
+    }
+
     // Gün sonu 5 XP kontrolü ve küre renklerini hesapla
     const latestStates = await evaluateDailyOrbs(uid, userProfile, tasks);
     userProfile.orbStates = latestStates;
