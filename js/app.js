@@ -1,272 +1,275 @@
-import { auth, db } from '../firebase-config.js';
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  doc,
+  getDoc,
+  collection,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const {
-    signInWithEmailAndPassword,
-    createUserWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged,
-    signInWithPopup,
-    GoogleAuthProvider,
-    doc,
-    setDoc,
-    getDoc
-} = window.firebaseModules || {};
+import {
+  registerWithEmail,
+  loginWithEmail,
+  loginWithGoogle,
+  logoutUser
+} from "./auth.js";
+import { evaluateDailyOrbs, renderOrbitView } from "./orbit-view.js";
+import { renderChainView, drawChainConnections } from "./chain-view.js";
 
-import { state, loadUserData, showNotification, loadStudents } from './state.js';
-import { renderDashboard, processDailyCheck } from './dashboard.js';
-import { renderCurriculumTab } from './mufredat.js';
-import { renderJournalTab } from './gunluk.js';
-import { renderAwards } from './kazanimlar.js';
-import { renderSupervisor } from './sorumlu.js';
-import { renderSettings } from './ayarlar.js';
+let currentUser = null;
+let userProfile = null;
+let tasks = [];
+let unsubscribeTasks = null;
+let isRegisterMode = false;
+let selectedTaskForEdit = null;
 
-function renderLoginScreen() {
-    return `
-        <div class="flex items-center justify-center w-full h-screen bg-stone-100 p-4">
-            <div class="bg-white border-2 border-stone-200 border-b-4 border-b-stone-300 p-8 rounded-3xl w-full max-w-md space-y-6 shadow-md">
-                <div class="text-center space-y-2">
-                    <div class="inline-block p-4 bg-emerald-100 border-2 border-emerald-300 border-b-4 border-b-emerald-400 rounded-2xl text-emerald-600 text-3xl mb-2 shadow-sm">🏠</div>
-                    <h2 class="text-2xl font-black text-slate-800">Manevi Gelişim Programı</h2>
-                    <p class="text-xs text-slate-500 font-medium">Devam etmek için bilgilerinizi girin</p>
-                </div>
-                <form onsubmit="handleAuth(event)" class="space-y-4">
-                    <div id="name-field-container" class="hidden">
-                        <label class="block text-xs font-black text-slate-700 mb-1 uppercase tracking-wider">Ad Soyad</label>
-                        <input type="text" id="login-name" placeholder="Abdullah Yılmaz" class="w-full bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-3 text-slate-800 text-sm focus:outline-none focus:border-emerald-500 font-medium">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-black text-slate-700 mb-1 uppercase tracking-wider">E-posta Adresi</label>
-                        <input type="email" id="login-email" required placeholder="ornek@mail.com" class="w-full bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-3 text-slate-800 text-sm focus:outline-none focus:border-emerald-500 font-medium">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-black text-slate-700 mb-1 uppercase tracking-wider">Şifre</label>
-                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-3 text-slate-800 text-sm focus:outline-none focus:border-emerald-500 font-medium">
-                    </div>
+// DOM Referansları
+const authScreen = document.getElementById("auth-screen");
+const appShell = document.getElementById("app-shell");
+const tabLogin = document.getElementById("tab-login");
+const tabRegister = document.getElementById("tab-register");
+const registerFields = document.getElementById("register-fields");
+const authForm = document.getElementById("auth-form");
+const authError = document.getElementById("auth-error");
 
-                    <div id="referral-field-container" class="hidden">
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Referans Kodu (Varsa)</label>
-                        <input type="text" id="signup-referral" placeholder="Örn: A1B2C3" class="w-full bg-stone-50 border-2 border-stone-200 rounded-2xl px-4 py-2.5 text-xs font-medium focus:outline-none focus:border-emerald-500 uppercase">
-                    </div>
+// 1. Giriş / Kayıt Sekme Geçişi
+tabLogin.addEventListener("click", () => {
+  isRegisterMode = false;
+  tabLogin.classList.add("active");
+  tabRegister.classList.remove("active");
+  registerFields.classList.add("hidden");
+  document.getElementById("auth-submit-btn").textContent = "Yörüngeye Gir";
+  authError.textContent = "";
+});
 
-                    <button type="submit" id="auth-submit-btn" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-white font-black border-2 border-emerald-600 border-b-4 border-b-emerald-700 rounded-2xl text-sm transition-all shadow-md active:translate-y-0.5">Giriş Yap</button>
-                </form>
+tabRegister.addEventListener("click", () => {
+  isRegisterMode = true;
+  tabRegister.classList.add("active");
+  tabLogin.classList.remove("active");
+  registerFields.classList.remove("hidden");
+  document.getElementById("auth-submit-btn").textContent = "Hesap Oluştur";
+  authError.textContent = "";
+});
 
-                <div class="relative flex items-center py-1">
-                    <div class="flex-grow border-t border-stone-200"></div>
-                    <span class="mx-3 text-[11px] font-bold uppercase text-slate-400">veya</span>
-                    <div class="flex-grow border-t border-stone-200"></div>
-                </div>
+authForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  authError.textContent = "";
+  const email = document.getElementById("auth-email").value;
+  const password = document.getElementById("auth-password").value;
 
-                <button type="button" onclick="handleGoogleSignIn()" id="google-signin-btn" class="w-full py-3 bg-white hover:bg-stone-50 text-slate-700 font-black border-2 border-stone-200 border-b-4 border-b-stone-300 rounded-2xl text-xs transition-all shadow-sm active:translate-y-0.5 flex items-center justify-center gap-2.5">
-                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.72z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-                    </svg>
-                    <span>Google ile Giriş Yap</span>
-                </button>
-
-                <div class="text-center pt-1">
-                    <button type="button" onclick="toggleAuthMode()" class="text-xs font-bold text-emerald-700 hover:underline">
-                        Hesabınız yok mu? <span id="auth-mode-text" class="underline font-black">Kayıt Olun</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-window.isRegisterMode = false;
-window.toggleAuthMode = function() {
-    window.isRegisterMode = !window.isRegisterMode;
-    const nameContainer = document.getElementById('name-field-container');
-    const referralContainer = document.getElementById('referral-field-container');
-    const submitBtn = document.getElementById('auth-submit-btn');
-    const modeText = document.getElementById('auth-mode-text');
-    const nameInput = document.getElementById('login-name');
-
-    if (window.isRegisterMode) {
-        nameContainer.classList.remove('hidden');
-        referralContainer.classList.remove('hidden');
-        nameInput.required = true;
-        submitBtn.textContent = "Kayıt Ol";
-        modeText.textContent = "Giriş Yap";
+  try {
+    if (isRegisterMode) {
+      const name = document.getElementById("reg-name").value;
+      const surname = document.getElementById("reg-surname").value;
+      if (!name.trim() || !surname.trim()) {
+        authError.textContent = "Lütfen isim ve soyisim giriniz.";
+        return;
+      }
+      await registerWithEmail(name, surname, email, password);
     } else {
-        nameContainer.classList.add('hidden');
-        referralContainer.classList.add('hidden');
-        nameInput.required = false;
-        submitBtn.textContent = "Giriş Yap";
-        modeText.textContent = "Kayıt Ol";
+      await loginWithEmail(email, password);
     }
-};
+  } catch (err) {
+    authError.textContent = "İşlem başarısız: " + err.message;
+  }
+});
 
-export function render() {
-    const mainElement = document.querySelector('main');
-    const currentScrollTop = mainElement ? mainElement.scrollTop : 0;
-    const app = document.getElementById('app');
+document.getElementById("google-login-btn").addEventListener("click", async () => {
+  authError.textContent = "";
+  try {
+    await loginWithGoogle();
+  } catch (err) {
+    authError.textContent = "Google girişi başarısız: " + err.message;
+  }
+});
 
-    if (!state.user) {
-        app.innerHTML = renderLoginScreen();
-        return;
-    }
-
-    const isSorumlu = state.role === 'sorumlu';
-
-    app.innerHTML = `
-        <div class="w-full h-screen flex flex-col bg-stone-100 text-slate-800 overflow-hidden font-sans">
-            <main class="w-full flex-1 overflow-y-auto p-4 md:p-8 pb-28 pt-6 bg-stone-100">
-                ${state.activeTab === 'dashboard' ? renderDashboard() : ''}
-                ${state.activeTab === 'kazanimlar' ? renderAwards() : ''}
-                ${state.activeTab === 'müfredat' ? renderCurriculumTab() : ''}
-                ${state.activeTab === 'sorumlu-paneli' && isSorumlu ? renderSupervisor() : ''}
-                ${state.activeTab === 'günlük' ? renderJournalTab() : ''}
-                ${state.activeTab === 'ayarlar' ? renderSettings() : ''}
-            </main>
-
-            <nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-t-2 border-stone-200 shadow-lg px-4 py-2">
-                <div class="max-w-md mx-auto flex justify-around items-center">
-                    <button onclick="switchTab('dashboard')" class="flex flex-col items-center gap-0.5 p-2 rounded-2xl ${state.activeTab === 'dashboard' ? 'text-emerald-600 font-black' : 'text-slate-400 font-bold'}">
-                        <span class="text-xl">🌳</span><span class="text-[10px] uppercase font-black">Bitki</span>
-                    </button>
-                    <button onclick="switchTab('kazanimlar')" class="flex flex-col items-center gap-0.5 p-2 rounded-2xl ${state.activeTab === 'kazanimlar' ? 'text-emerald-600 font-black' : 'text-slate-400 font-bold'}">
-                        <span class="text-xl">✅</span><span class="text-[10px] uppercase font-black">Kazanımlar</span>
-                    </button>
-                    <button onclick="switchTab('günlük')" class="flex flex-col items-center gap-0.5 p-2 rounded-2xl ${state.activeTab === 'günlük' ? 'text-emerald-600 font-black' : 'text-slate-400 font-bold'}">
-                        <span class="text-xl">✒️</span><span class="text-[10px] uppercase font-black">Günlük</span>
-                    </button>
-                    ${isSorumlu ? `
-                    <button onclick="switchTab('sorumlu-paneli')" class="flex flex-col items-center gap-0.5 p-2 rounded-2xl ${state.activeTab === 'sorumlu-paneli' ? 'text-emerald-600 font-black' : 'text-slate-400 font-bold'}">
-                        <span class="text-xl">🛡️</span><span class="text-[10px] uppercase font-black">Sorumlu</span>
-                    </button>` : ''}
-                    <button onclick="switchTab('ayarlar')" class="flex flex-col items-center gap-0.5 p-2 rounded-2xl ${state.activeTab === 'ayarlar' ? 'text-emerald-600 font-black' : 'text-slate-400 font-bold'}">
-                        <span class="text-xl">⚙️</span><span class="text-[10px] uppercase font-black">Ayarlar</span>
-                    </button>
-                </div>
-            </nav>
-        </div>
-    `;
-
-    const newMainElement = document.querySelector('main');
-    if (newMainElement) newMainElement.scrollTop = currentScrollTop;
-}
-
-window.render = render;
-window.switchTab = async function(tab) {
-    state.activeTab = tab;
-    if (tab === 'dashboard') {
-        await processDailyCheck();
-    } else if (tab === 'sorumlu-paneli' && state.role === 'sorumlu') {
-        await loadStudents();
-    }
-    render();
-};
-
-function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-}
-
-window.handleGoogleSignIn = async function() {
-    try {
-        if (!signInWithPopup || !GoogleAuthProvider) {
-            showNotification("Google giriş modülü yüklenemedi.", "error");
-            return;
-        }
-
-        const provider = new GoogleAuthProvider();
-        const userCredential = await signInWithPopup(auth, provider);
-        const user = userCredential.user;
-        state.user = user;
-
-        const userRef = doc(db, "users", user.uid);
-        const userSnap = await getDoc(userRef);
-
-        if (!userSnap.exists()) {
-            const referralInput = document.getElementById('signup-referral');
-            const referralCode = referralInput ? referralInput.value.trim().toUpperCase() : '';
-
-            await setDoc(userRef, {
-                email: user.email || '',
-                fullName: user.displayName || '',
-                role: "normal",
-                referredBy: referralCode || null,
-                treePhase: "tohum1",
-                streak: 0,
-                tasks: [],
-                completedHistory: []
-            }, { merge: true });
-        } else if (user.displayName && !userSnap.data().fullName) {
-            await setDoc(userRef, { fullName: user.displayName }, { merge: true });
-        }
-
-        await loadUserData(user.uid);
-        await processDailyCheck();
-        showNotification("Google ile giriş yapıldı!", "success");
-        render();
-    } catch (err) {
-        console.error("Google Auth hatası:", err);
-        if (err.code === 'auth/popup-closed-by-user') {
-            showNotification("Google giriş penceresi kapatıldı.", "error");
-        } else {
-            showNotification("Google ile giriş yapılamadı.", "error");
-        }
-    }
-};
-
-window.handleAuth = async function(e) {
-    e.preventDefault();
-    const email = document.getElementById('login-email').value.trim();
-    const pass = document.getElementById('login-password').value.trim();
-    const nameInput = document.getElementById('login-name');
-    const fullName = nameInput ? nameInput.value.trim() : '';
-    const referralInput = document.getElementById('signup-referral');
-    const referralCode = referralInput ? referralInput.value.trim().toUpperCase() : '';
-
-    if (!isValidEmail(email)) {
-        showNotification("Lütfen geçerli bir e-posta adresi girin (örn: isim@site.com)", "error");
-        return;
-    }
-
-    try {
-        if (window.isRegisterMode) {
-            if (!fullName) {
-                showNotification("Lütfen ad ve soyadınızı girin.", "error");
-                return;
-            }
-            const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-            const user = userCredential.user;
-
-            await setDoc(doc(db, "users", user.uid), {
-                email: email,
-                fullName: fullName,
-                role: "normal",
-                referredBy: referralCode || null,
-                treePhase: "tohum1",
-                streak: 0,
-                tasks: [],
-                completedHistory: []
-            }, { merge: true });
-
-            await loadUserData(user.uid);
-            showNotification("Hesabınız başarıyla oluşturuldu!", "success");
-        } else {
-            await signInWithEmailAndPassword(auth, email, pass);
-            showNotification("Giriş yapıldı!", "success");
-        }
-    } catch (err) {
-        console.error("Auth hatası:", err);
-        showNotification("İşlem başarısız. Bilgilerinizi veya şifrenizi kontrol edin.", "error");
-    }
-};
-
+// 2. Oturum Durumu Dinleyicisi
 onAuthStateChanged(auth, async (user) => {
-    if (user) {
-        state.user = user;
-        await loadUserData(user.uid);
-        await processDailyCheck();
-    } else {
-        state.user = null;
+  if (user) {
+    currentUser = user;
+    authScreen.classList.add("hidden");
+    appShell.classList.remove("hidden");
+
+    const userSnap = await getDoc(doc(db, "users", user.uid));
+    userProfile = userSnap.exists() ? userSnap.data() : { fullName: user.displayName || "Yolcu" };
+    document.getElementById("user-greeting").textContent = userProfile.fullName;
+
+    listenUserTasks(user.uid);
+  } else {
+    currentUser = null;
+    if (unsubscribeTasks) unsubscribeTasks();
+    appShell.classList.add("hidden");
+    authScreen.classList.remove("hidden");
+  }
+});
+
+// 3. Firestore Vazifeleri Gerçek Zamanlı Dinle
+function listenUserTasks(uid) {
+  const q = query(collection(db, "users", uid, "tasks"), orderBy("createdAt", "asc"));
+  unsubscribeTasks = onSnapshot(q, async (snapshot) => {
+    tasks = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+    // Gün sonu 5 XP kontrolü ve küre renklerini hesapla
+    const latestStates = await evaluateDailyOrbs(uid, userProfile, tasks);
+    userProfile.orbStates = latestStates;
+
+    renderOrbitView(latestStates, tasks);
+    renderChainView(tasks, openEditDrawer);
+  });
+}
+
+// 4. Alt Navigation Bar Sekme Değişimi
+document.querySelectorAll(".nav-item").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+
+    btn.classList.add("active");
+    const targetId = btn.dataset.target;
+    document.getElementById(targetId).classList.add("active");
+
+    if (targetId === "view-chain") {
+      requestAnimationFrame(() => drawChainConnections(tasks));
     }
-    render();
+  });
+});
+
+window.addEventListener("resize", () => drawChainConnections(tasks));
+
+// 5. Yan Panel (Vazife Ekleme / Düzenleme / Alt Vazife)
+const taskDrawer = document.getElementById("task-drawer");
+const taskForm = document.getElementById("task-form");
+
+function openNewTaskDrawer(parentTask = null) {
+  selectedTaskForEdit = null;
+  taskForm.reset();
+  document.getElementById("task-id").value = "";
+  document.getElementById("task-xp").value = 5;
+  document.getElementById("add-subtask-btn").classList.add("hidden");
+  document.getElementById("delete-task-btn").classList.add("hidden");
+
+  const banner = document.getElementById("parent-info-banner");
+  const catGroup = document.getElementById("category-select-group");
+
+  if (parentTask) {
+    document.getElementById("drawer-title").textContent = "Alt Vazife Ekle";
+    document.getElementById("task-parent-id").value = parentTask.id;
+    document.getElementById("task-category").value = parentTask.category;
+    catGroup.classList.add("hidden");
+    banner.textContent = `Üst Vazife: ${parentTask.title}`;
+    banner.classList.remove("hidden");
+  } else {
+    document.getElementById("drawer-title").textContent = "Yeni Ana Vazife";
+    document.getElementById("task-parent-id").value = "";
+    catGroup.classList.remove("hidden");
+    banner.classList.add("hidden");
+  }
+
+  taskDrawer.classList.remove("hidden");
+}
+
+function openEditDrawer(task) {
+  selectedTaskForEdit = task;
+  document.getElementById("drawer-title").textContent = "Vazifeyi Düzenle";
+  document.getElementById("task-id").value = task.id;
+  document.getElementById("task-parent-id").value = task.parentId || "";
+  document.getElementById("task-category").value = task.category;
+  document.getElementById("task-name").value = task.title;
+  document.getElementById("task-xp").value = task.xp;
+  document.getElementById("task-completed").checked = Boolean(task.completed);
+
+  document.getElementById("category-select-group").classList.add("hidden");
+  document.getElementById("parent-info-banner").classList.add("hidden");
+  document.getElementById("delete-task-btn").classList.remove("hidden");
+
+  // Sadece ana vazifelere alt vazife eklenebilir
+  if (!task.parentId) {
+    document.getElementById("add-subtask-btn").classList.remove("hidden");
+  } else {
+    document.getElementById("add-subtask-btn").classList.add("hidden");
+  }
+
+  taskDrawer.classList.remove("hidden");
+}
+
+function closeDrawer() {
+  taskDrawer.classList.add("hidden");
+}
+
+document.getElementById("open-new-task-btn").addEventListener("click", () => openNewTaskDrawer(null));
+document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+document.getElementById("drawer-backdrop").addEventListener("click", closeDrawer);
+
+document.getElementById("add-subtask-btn").addEventListener("click", () => {
+  if (selectedTaskForEdit) {
+    openNewTaskDrawer(selectedTaskForEdit);
+  }
+});
+
+// Vazife Kaydetme (Yeni veya Güncelleme)
+taskForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+
+  const id = document.getElementById("task-id").value;
+  const parentId = document.getElementById("task-parent-id").value || null;
+  const category = document.getElementById("task-category").value;
+  const title = document.getElementById("task-name").value.trim();
+  const xp = Number(document.getElementById("task-xp").value) || 5;
+  const completed = document.getElementById("task-completed").checked;
+
+  const tasksCol = collection(db, "users", currentUser.uid, "tasks");
+
+  if (id) {
+    const taskRef = doc(db, "users", currentUser.uid, "tasks", id);
+    await updateDoc(taskRef, {
+      title,
+      xp,
+      completed,
+      completedAt: completed ? (selectedTaskForEdit?.completedAt || new Date().toISOString()) : null
+    });
+  } else {
+    await addDoc(tasksCol, {
+      title,
+      category,
+      xp,
+      parentId,
+      completed,
+      completedAt: completed ? new Date().toISOString() : null,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  closeDrawer();
+});
+
+// Vazife Silme (Varsa alt vazifelerini de temizler)
+document.getElementById("delete-task-btn").addEventListener("click", async () => {
+  const id = document.getElementById("task-id").value;
+  if (!id || !currentUser) return;
+
+  const childTasks = tasks.filter((t) => t.parentId === id);
+  for (const child of childTasks) {
+    await deleteDoc(doc(db, "users", currentUser.uid, "tasks", child.id));
+  }
+  await deleteDoc(doc(db, "users", currentUser.uid, "tasks", id));
+  closeDrawer();
+});
+
+// 6. Ayarlar & Uygulama Rehberi Modalı
+const settingsModal = document.getElementById("settings-modal");
+document.getElementById("open-settings-btn").addEventListener("click", () => {
+  settingsModal.classList.remove("hidden");
+});
+document.getElementById("close-settings-btn").addEventListener("click", () => {
+  settingsModal.classList.add("hidden");
+});
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  settingsModal.classList.add("hidden");
+  await logoutUser();
 });

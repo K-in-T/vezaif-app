@@ -1,67 +1,280 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vezaif</title>
-
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css">
-
-    <!-- Tarayıcı Sekme İkonu (Favicon) -->
-    <link rel="icon" type="image/jpeg" href="71f1fa33-678e-4a44-bb9f-e36703c7e9e6.jpg">
-
-    <!-- Apple Cihazlar / Ana Ekran Kısayol İkonu -->
-    <link rel="apple-touch-icon" href="71f1fa33-678e-4a44-bb9f-e36703c7e9e6.jpg">
-
-    <!-- PWA Manifest Bağlantısı -->
-    <link rel="manifest" href="./manifest.json">
-    
-    <!-- Firebase SDK (CDN) -->
-    <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-      import {
-        getAuth,
-        signInWithEmailAndPassword,
-        createUserWithEmailAndPassword,
-        signOut,
-        onAuthStateChanged,
-        signInWithPopup,
-        GoogleAuthProvider
-      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-      import {
-        getFirestore,
-        doc,
-        getDoc,
-        setDoc,
-        updateDoc,
-        collection,
-        getDocs
-      } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-      
-      window.firebaseModules = {
-        initializeApp,
-        getAuth,
-        signInWithEmailAndPassword,
-        createUserWithEmailAndPassword,
-        signOut,
-        onAuthStateChanged,
-        signInWithPopup,
-        GoogleAuthProvider,
-        getFirestore,
-        doc,
-        getDoc,
-        setDoc,
-        updateDoc,
-        collection,
-        getDocs
-      };
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Terak</title>
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Terak" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="Gemini_Generated_Image_33twtv33twtv33tw.jpeg" />
+  <link rel="apple-touch-icon" href="Gemini_Generated_Image_33twtv33twtv33tw.jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="bg-stone-900 text-stone-100 font-sans w-screen h-screen overflow-hidden m-0 p-0">
-    <div id="app" class="w-full h-full flex flex-col"></div>
-    <script type="module" src="firebase-config.js"></script>
-    <script type="module" src="js/app.js"></script>
+<body>
+  <!-- Arka Plan Uzay Katmanları -->
+  <div class="space-bg">
+    <div class="stars"></div>
+    <div class="nebula"></div>
+  </div>
+
+  <!-- 1. GİRİŞ & KAYIT EKRANI -->
+  <section id="auth-screen" class="auth-container">
+    <div class="glass-card auth-card">
+      <div class="brand-header">
+        <img src="Gemini_Generated_Image_33twtv33twtv33tw.jpeg" alt="Terak Üçlü Küre İkonu" class="brand-orb-icon" />
+        <h1>TERAK</h1>
+        <p class="subtitle">Kalp, Akıl ve Ruh Yörüngesi</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active">Giriş Yap</button>
+        <button id="tab-register" class="auth-tab">Kayıt Ol</button>
+      </div>
+
+      <form id="auth-form">
+        <div id="register-fields" class="hidden">
+          <div class="input-group">
+            <label>İsim</label>
+            <input type="text" id="reg-name" placeholder="Örn: Ahmet" />
+          </div>
+          <div class="input-group">
+            <label>Soyisim</label>
+            <input type="text" id="reg-surname" placeholder="Örn: Yılmaz" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>E-posta</label>
+          <input type="email" id="auth-email" required placeholder="ornek@mail.com" />
+        </div>
+        <div class="input-group">
+          <label>Şifre</label>
+          <input type="password" id="auth-password" required placeholder="••••••••" minlength="6" />
+        </div>
+
+        <p id="auth-error" class="error-msg"></p>
+        <button type="submit" id="auth-submit-btn" class="btn-primary">Yörüngeye Gir</button>
+      </form>
+
+      <div class="divider"><span>veya</span></div>
+
+      <button id="google-login-btn" class="btn-google">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.9 7.4 24 12 24z"/>
+        </svg>
+        Google ile Devam Et
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. ANA UYGULAMA EKRANI -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Üst Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <img src="Gemini_Generated_Image_33twtv33twtv33tw.jpeg" alt="Terak İkonu" class="header-orb-icon" />
+        <span class="app-logo">TERAK</span>
+        <span id="user-greeting" class="user-badge"></span>
+      </div>
+      <button id="open-settings-btn" class="icon-btn" title="Ayarlar ve Rehber">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- SEKME 1: DURUM (YÖRÜNGE HARİTASI) -->
+    <main id="view-status" class="view-section active">
+      <div class="orbit-stage">
+        <!-- Sol Bilgilendirme Paneli: AKIL -->
+        <div class="glass-panel panel-akil side-left">
+          <div class="panel-header">
+            <span class="dot akil"></span>
+            <h3>Akıl</h3>
+            <span id="xp-badge-akil" class="xp-counter">0 / 5 XP</span>
+          </div>
+          <div id="info-akil" class="panel-status-note"></div>
+          <div id="list-akil" class="panel-scroll-list"></div>
+        </div>
+
+        <!-- Tam Merkezde Dönen Üç Küre -->
+        <div class="orbit-system center-stage">
+          <div class="orbs-rotor">
+            <div id="orb-akil" class="celestial-orb pos-akil state-0" data-cat="akil">
+              <div class="orb-visual">
+                <div class="orb-core"></div>
+              </div>
+            </div>
+            <div id="orb-ruh" class="celestial-orb pos-ruh state-0" data-cat="ruh">
+              <div class="orb-visual">
+                <div class="orb-core"></div>
+              </div>
+            </div>
+            <div id="orb-kalp" class="celestial-orb pos-kalp state-0" data-cat="kalp">
+              <div class="orb-visual">
+                <div class="orb-core"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Bilgilendirme Paneli: RUH -->
+        <div class="glass-panel panel-ruh side-right">
+          <div class="panel-header">
+            <span class="dot ruh"></span>
+            <h3>Ruh</h3>
+            <span id="xp-badge-ruh" class="xp-counter">0 / 5 XP</span>
+          </div>
+          <div id="info-ruh" class="panel-status-note"></div>
+          <div id="list-ruh" class="panel-scroll-list"></div>
+        </div>
+
+        <!-- Alt Bilgilendirme Paneli: KALP -->
+        <div class="glass-panel panel-kalp side-bottom">
+          <div class="panel-header">
+            <span class="dot kalp"></span>
+            <h3>Kalp</h3>
+            <span id="xp-badge-kalp" class="xp-counter">0 / 5 XP</span>
+          </div>
+          <div id="info-kalp" class="panel-status-note"></div>
+          <div id="list-kalp" class="panel-scroll-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SEKME 2: VAZİFE ZİNCİRİ GÖRÜNÜMÜ -->
+    <main id="view-chain" class="view-section">
+      <div class="chain-toolbar">
+        <span class="chain-hint">Kutucuklara tıklayarak düzenle veya alt vazife ekle</span>
+        <button id="open-new-task-btn" class="btn-add-task">+ Yeni Vazife</button>
+      </div>
+
+      <div id="chain-viewport" class="chain-viewport">
+        <div id="chain-canvas" class="chain-canvas radial-chain-canvas">
+          <svg id="chain-svg" class="chain-svg"></svg>
+
+          <!-- Dairesel Konumlu Kalp - Akıl - Ruh Kutucukları -->
+          <div class="radial-core-hub">
+            <div class="radial-ring"></div>
+            <div id="node-core-akil" class="chain-node core-node akil radial-pos-akil" data-cat="akil">
+              <span class="node-title">AKIL</span>
+              <small>İlim & Tefekkür</small>
+            </div>
+            <div id="node-core-ruh" class="chain-node core-node ruh radial-pos-ruh" data-cat="ruh">
+              <span class="node-title">RUH</span>
+              <small>Maneviyat & Sükûnet</small>
+            </div>
+            <div id="node-core-kalp" class="chain-node core-node kalp radial-pos-kalp" data-cat="kalp">
+              <span class="node-title">KALP</span>
+              <small>Duygu & İrade</small>
+            </div>
+          </div>
+
+          <!-- Kutucukların Bulunduğu Tarafa Genişleyen Vazife Dalları -->
+          <div id="branch-akil" class="directional-branch branch-akil"></div>
+          <div id="branch-ruh" class="directional-branch branch-ruh"></div>
+          <div id="branch-kalp" class="directional-branch branch-kalp"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Alt Navigation Bar (2 Sekme) -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="view-status">
+        <img src="Gemini_Generated_Image_33twtv33twtv33tw.jpeg" alt="Durum" class="nav-orb-icon" />
+        <span>Durum</span>
+      </button>
+      <button class="nav-item" data-target="view-chain">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="6" height="5"></rect>
+          <rect x="15" y="3" width="6" height="5"></rect>
+          <rect x="9" y="16" width="6" height="5"></rect>
+          <path d="M6 8v4h12V8M12 12v4"></path>
+        </svg>
+        <span>Vazife Zinciri</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- YAN PANEL: VAZİFE EKLEME / DÜZENLEME / ALT VAZİFE -->
+  <aside id="task-drawer" class="side-drawer hidden">
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <div class="drawer-content glass-card">
+      <div class="drawer-header">
+        <h3 id="drawer-title">Vazife Detayı</h3>
+        <button id="close-drawer-btn" class="icon-btn">&times;</button>
+      </div>
+
+      <form id="task-form">
+        <input type="hidden" id="task-id" />
+        <input type="hidden" id="task-parent-id" />
+
+        <div id="parent-info-banner" class="parent-banner hidden"></div>
+
+        <div class="input-group" id="category-select-group">
+          <label>Alan</label>
+          <select id="task-category">
+            <option value="kalp">Kalp</option>
+            <option value="akil">Akıl</option>
+            <option value="ruh">Ruh</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>Vazife Adı</label>
+          <input type="text" id="task-name" required placeholder="Örn: 20 sayfa kitap oku" />
+        </div>
+
+        <div class="input-group">
+          <label>Değer (XP)</label>
+          <input type="number" id="task-xp" required min="1" max="100" value="5" />
+        </div>
+
+        <div class="checkbox-row" id="task-complete-row">
+          <input type="checkbox" id="task-completed" />
+          <label for="task-completed">Vazife Tamamlandı (XP Kazan)</label>
+        </div>
+
+        <div class="drawer-actions">
+          <button type="submit" class="btn-primary">Kaydet</button>
+          <button type="button" id="add-subtask-btn" class="btn-secondary hidden">+ Alt Vazife Ekle</button>
+          <button type="button" id="delete-task-btn" class="btn-danger hidden">Vazifeyi Sil</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <!-- MODAL: AYARLAR VE UYGULAMA REHBERİ -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="glass-card modal-card">
+      <div class="drawer-header">
+        <h3>Ayarlar & Rehber</h3>
+        <button id="close-settings-btn" class="icon-btn">&times;</button>
+      </div>
+
+      <div class="guide-box">
+        <h4>Terak Uygulama Rehberi</h4>
+        <ul>
+          <li><strong>Üçlü Yörünge (Kalp, Akıl, Ruh):</strong> İç dünyanızın üç temel sütununu temsil eder. Her bir alan için günlük hedef <strong>5 XP</strong>'dir.</li>
+          <li><strong>Kürelerin Soğuması:</strong> Gün sonunda herhangi bir alanda 5 XP tamamlanmazsa, o kürenin ışığı kademeli olarak söner: <em>Parlak &rarr; Sarı &rarr; Turuncu &rarr; Kırmızı &rarr; Siyah</em>. Hedef tamamlandığında tekrar parlar.</li>
+          <li><strong>Vazife Zinciri:</strong> Ana vazifeler hem Durum haritasında hem de zincirde görünür. Bir kutucuğa tıklayarak eklediğiniz <em>alt vazifeler</em> yalnızca zincir görünümünde aşağı doğru dallanır.</li>
+        </ul>
+      </div>
+
+      <button id="logout-btn" class="btn-danger full-width">Hesaptan Çıkış Yap</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

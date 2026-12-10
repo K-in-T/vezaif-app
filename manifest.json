@@ -1,16 +1,20 @@
 {
-  "name": "Vazife",
-  "short_name": "Vazife",
+  "name": "Terak — Kalp, Akıl, Ruh",
+  "short_name": "Terak",
+  "description": "Kalp, Akıl ve Ruh yörüngesinde XP ve vazife zinciri takip uygulaması.",
+  "lang": "tr",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f5f4",
-  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
-      "src": "71f1fa33-678e-4a44-bb9f-e36703c7e9e6.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "src": "Gemini_Generated_Image_33twtv33twtv33tw.jpeg",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
