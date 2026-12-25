@@ -1,0 +1,25 @@
+{
+  "name": "terak",
+  "short_name": "terak",
+  "description": "Alan bazlı vazife, besleme ve istikrar takibi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "images/Gemini_Generated_Image_33twtv33twtv33tw.jpeg",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "images/Gemini_Generated_Image_33twtv33twtv33tw.jpeg",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
