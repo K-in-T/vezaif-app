@@ -62,13 +62,13 @@ export const DEFAULT_AREAS = [
 ];
 
 const AREA_DEFAULTS = {
-  "Kur'ân-ı Kerim": { isRecurring: true, intervalDays: 1, feedAmount: "1 sayfa / gün" },
-  "Risale-i Nur Mütalaası": { isRecurring: true, intervalDays: 1, feedAmount: "1-2 sayfa / gün" },
-  "Yazı Çalışması": { isRecurring: true, intervalDays: 1, feedAmount: "0.5 sayfa / gün" },
+  "Kur'ân-ı Kerim": { isRecurring: false, intervalDays: 1, feedAmount: "1 sayfa / gün" },
+  "Risale-i Nur Mütalaası": { isRecurring: false, intervalDays: 1, feedAmount: "1-2 sayfa / gün" },
+  "Yazı Çalışması": { isRecurring: false, intervalDays: 1, feedAmount: "0.5 sayfa / gün" },
   "Ezber Çalışması": { isRecurring: true, intervalDays: 7, feedAmount: "Haftalık ezber", cooldownDays: 7 },
   "Okunacak Kitaplar": { isRecurring: false, intervalDays: null, feedAmount: "1 bölüm" },
   "Mütalaa Verme Çalışması": { isRecurring: true, intervalDays: 7, feedAmount: "Haftalık arz", cooldownDays: 7 },
-  "Şehadetname": { isRecurring: false, intervalDays: null, feedAmount: "Çeviri / Kavaid" }
+  "Şehadetname": { isRecurring: true, intervalDays: 7, feedAmount: "Arşiv / Kavaid" }
 };
 
 function mapTasks(level, rawTasks) {

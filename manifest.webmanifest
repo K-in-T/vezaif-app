@@ -1,6 +1,6 @@
 {
-  "name": "terak",
-  "short_name": "terak",
+  "name": "Terak",
+  "short_name": "Terak",
   "description": "Alan bazlı vazife, besleme ve istikrar takibi",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,13 +10,13 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "images/Gemini_Generated_Image_33twtv33twtv33tw.jpeg",
+      "src": "images/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "images/Gemini_Generated_Image_33twtv33twtv33tw.jpeg",
+      "src": "images/icon-192.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

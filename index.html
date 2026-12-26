@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>terak</title>
+  <title>Terak</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#111827" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <link rel="apple-touch-icon" href="images/Gemini_Generated_Image_33twtv33twtv33tw.jpeg" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
 </head>
 <body>
   <div class="bg-overlay"></div>
@@ -17,7 +18,7 @@
   <!-- Oturum Kapısı -->
   <div class="auth-gate" id="authGate">
     <div class="auth-card glass">
-      <h1 class="brand">terak</h1>
+      <h1 class="brand">Terak</h1>
       <p class="subtitle">Alanlarını ve çizgi akışını senkronize etmek için giriş yap.</p>
 
       <form id="emailAuthForm">
@@ -43,19 +44,24 @@
   </div>
 
   <div class="app-shell">
-    <!-- Sol Panel: Alanlar & Navigasyon -->
+    <!-- Sol Panel: Sayaçlar, Navigasyon, Alanlar & Çıkış -->
     <aside class="sidebar glass" id="sidebar">
       <div class="sidebar-header">
-        <h1 class="brand">terak</h1>
+        <h1 class="brand">Terak</h1>
         <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="Menüyü kapat">×</button>
       </div>
 
+      <!-- 1. Sayaçlar -->
+      <div class="status-counter" id="statusCounter"></div>
+
+      <!-- 2. Navigasyon Butonları -->
       <nav class="main-nav">
         <button class="nav-btn active" data-view="tasks">Vazifeler</button>
         <button class="nav-btn" data-view="analytics">Analiz</button>
         <button class="nav-btn" data-view="rules">Kur Listesi</button>
       </nav>
 
+      <!-- 3. Alanlar -->
       <div class="areas-section">
         <div class="section-head">
           <span>Alanlar</span>
@@ -63,20 +69,23 @@
         </div>
         <ul class="area-list" id="areaList"></ul>
       </div>
+
+      <!-- 4. Çıkış Yap -->
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" id="logoutBtn">⎋ Çıkış Yap</button>
+      </div>
     </aside>
 
     <!-- Ana İçerik -->
     <main class="main-content">
       <header class="topbar glass">
         <button class="icon-btn mobile-menu" id="openSidebarBtn" aria-label="Menüyü aç">☰</button>
-        <div>
+        <div class="topbar-title">
           <h2 id="activeTitle">Alan Seçiniz</h2>
           <p class="subtitle" id="activeMeta"></p>
-          <div class="status-counter" id="statusCounter"></div>
         </div>
         <div class="topbar-actions">
           <button class="primary-btn" id="openTaskModalBtn">+ Vazife</button>
-          <button class="icon-btn" id="logoutBtn" title="Çıkış Yap">⎋</button>
         </div>
       </header>
 

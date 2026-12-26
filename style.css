@@ -108,12 +108,13 @@ body {
   padding: 20px;
 }
 
-/* Sol Panel */
+/* Sol Panel (Sidebar) */
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   padding: 22px 18px;
+  overflow-y: auto;
 }
 
 .sidebar-header {
@@ -126,6 +127,33 @@ body {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.status-counter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.counter-pill {
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  justify-content: space-between;
+}
+
+.counter-pill.done {
+  background: rgba(74, 222, 128, 0.18);
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.counter-pill.warn {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: rgba(251, 191, 36, 0.45);
 }
 
 .main-nav {
@@ -154,6 +182,12 @@ body {
   background: rgba(255, 255, 255, 0.18);
   border-color: rgba(255, 255, 255, 0.45);
   color: #fff;
+}
+
+.areas-section {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .section-head {
@@ -188,6 +222,24 @@ body {
   font-size: 0.85rem;
 }
 
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.logout-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 120, 120, 0.4);
+  background: rgba(255, 80, 80, 0.18);
+  color: #fff;
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
 /* Ana Alan & Üst Çubuk */
 .main-content {
   display: flex;
@@ -203,49 +255,39 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  padding: 18px 24px;
+  gap: 12px;
+  padding: 14px 18px;
   background: rgba(17, 24, 39, 0.92);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar-title h2 {
+  font-size: 1.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .subtitle {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: rgba(255, 255, 255, 0.7);
   margin-top: 2px;
-}
-
-.status-counter {
-  margin-top: 8px;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.counter-pill {
-  font-size: 0.78rem;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.counter-pill.done {
-  background: rgba(74, 222, 128, 0.18);
-  border-color: rgba(74, 222, 128, 0.45);
-}
-
-.counter-pill.warn {
-  background: rgba(251, 191, 36, 0.18);
-  border-color: rgba(251, 191, 36, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .view {
