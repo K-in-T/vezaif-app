@@ -532,9 +532,6 @@ function renderTimeline() {
   if (state.activeView === "tasks") {
     const cfg = area ? getAreaConfig(area) : null;
     activeTitleEl.textContent = area ? area.name : "Alan Seçiniz";
-    activeMetaEl.textContent = area
-      ? `Besleme: ${cfg.feedPeriodDays} günde bir • BM ${cfg.feedAmount} • ${isAreaSaturated(area, now) ? "Doymuş" : "Aç"}`
-      : "";
   }
 
   if (!state.activeAreaId) {
@@ -558,7 +555,7 @@ function renderTimeline() {
             t.displayStatus === "done"
               ? "✓ Tamamlandı"
               : isLocked
-              ? "Pasif (Sıra Bekliyor)"
+              ? "Pasif"
               : "Aktif";
           const intervalText = t.isRecurring ? `<span>Her ${t.intervalDays || 30} günde</span>` : "";
           const sourceText = isCurriculumTask(t) ? "<span>Kur</span>" : "<span>Özel</span>";
@@ -627,8 +624,6 @@ function renderCurriculumView() {
           <strong>${task.title}</strong>
           <p>Alan: ${task.areaName}</p>
           <div class="rule-tags">
-            <span>${task.isRecurring ? `Tekrarlı (${task.intervalDays || 30}g)` : "Tekrarsız"}</span>
-            <span>BM: ${parseNum(task.feedAmount, 3)}</span>
             <span>${added ? "✓ Eklendi" : "Hazır"}</span>
           </div>
         </div>`;
@@ -741,7 +736,6 @@ function switchView(view) {
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${nextView}`));
   if (nextView === "rules") {
     activeTitleEl.textContent = "Kur Listesi";
-    activeMetaEl.textContent = "Statik kur programları";
   } else {
     renderTimeline();
   }
