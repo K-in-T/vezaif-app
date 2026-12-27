@@ -275,10 +275,13 @@ function isAreaSaturated(area, now = Date.now()) {
 }
 
 function getAreaXp(area, now = Date.now()) {
-  if (!XP_AREA_KEYS.has(normKey(area.name))) return 0;
   const logsSum = state.feedLogs
     .filter((l) => l.areaId === area.id)
     .reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+
+  if (!XP_AREA_KEYS.has(normKey(area.name))) {
+    return logsSum;
+  }
 
   if (logsSum > 0) return logsSum;
 
@@ -291,8 +294,11 @@ function renderStatusCounter() {
   if (!counterEl) return;
 
   const now = Date.now();
-  const xpAreas = state.areas.filter((a) => XP_AREA_KEYS.has(normKey(a.name)));
-  const totalXp = xpAreas.reduce((sum, a) => sum + getAreaXp(a, now), 0);
+  const areaXpSum = state.areas.reduce((sum, a) => sum + getAreaXp(a, now), 0);
+  const orphanCustomLogsXp = state.feedLogs
+    .filter((l) => l.isCustom && !state.areas.some((a) => a.id === l.areaId))
+    .reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+  const totalXp = areaXpSum + orphanCustomLogsXp;
 
   counterEl.innerHTML = `
     <div class="xp-summary">
@@ -387,11 +393,12 @@ async function saveTask(payload, id = "") {
 
     await updateDoc(doc(db, "users", uid, "tasks", id), updateData);
 
-    if (prev.status !== "done" && nextStatus === "done" && XP_AREA_KEYS.has(normKey(area.name))) {
+    if (prev.status !== "done" && nextStatus === "done") {
       const logEntry = {
         areaId: area.id,
         taskId: id,
         amount: areaCfg.feedAmount,
+        isCustom: false,
         createdAt: { toMillis: () => now }
       };
       state.feedLogs = [logEntry, ...state.feedLogs];
@@ -400,13 +407,14 @@ async function saveTask(payload, id = "") {
         areaId: area.id,
         taskId: id,
         amount: areaCfg.feedAmount,
+        isCustom: false,
         createdAt: serverTimestamp()
       });
     }
     return;
   }
 
-  const isRecurring = canAreaRecur(area) ? Boolean(payload.isRecurring) : false;
+  const isRecurring = Boolean(payload.isRecurring);
   const intervalDays = isRecurring
     ? Math.max(1, parseNum(payload.intervalDays, areaCfg.defaultIntervalDays))
     : null;
@@ -442,11 +450,12 @@ async function saveTask(payload, id = "") {
     });
   }
 
-  if (prev?.status !== "done" && status === "done" && XP_AREA_KEYS.has(normKey(area.name))) {
+  if (prev?.status !== "done" && status === "done") {
     const logEntry = {
       areaId: area.id,
       taskId,
       amount: feedAmount,
+      isCustom: true,
       createdAt: { toMillis: () => now }
     };
     state.feedLogs = [logEntry, ...state.feedLogs];
@@ -455,6 +464,7 @@ async function saveTask(payload, id = "") {
       areaId: area.id,
       taskId,
       amount: feedAmount,
+      isCustom: true,
       createdAt: serverTimestamp()
     });
   }
@@ -776,11 +786,10 @@ if (taskRecurring) {
 }
 
 function openTaskModal(task = null) {
-  const area = state.areas.find((a) => a.id === (task?.areaId || state.activeAreaId));
+  const area = state.areas.find((a) => a.id === (task?.areaId || state.activeAreaId)) || state.areas[0];
   const areaCfg = getAreaConfig(area);
   const fromCurriculum = task ? isCurriculumTask(task) : false;
   const isRecurringCurriculum = fromCurriculum && Boolean(task.isRecurring);
-  const allowRecur = canAreaRecur(area);
 
   const titleEl = document.getElementById("taskModalTitle");
   const idEl = document.getElementById("taskId");
@@ -794,17 +803,22 @@ function openTaskModal(task = null) {
   }
 
   if (idEl) idEl.value = task?.id || "";
-  if (taskTitleInput) taskTitleInput.value = task?.title || "";
+  if (taskTitleInput) {
+    taskTitleInput.value = task?.title || "";
+    taskTitleInput.disabled = fromCurriculum;
+  }
   if (taskFeedInput) {
     taskFeedInput.value = task ? parseNum(task.feedAmount, areaCfg.feedAmount) : areaCfg.feedAmount;
+    taskFeedInput.disabled = fromCurriculum;
   }
-  if (taskRecurring) taskRecurring.value = task ? String(Boolean(task.isRecurring)) : "false";
-  if (taskIntervalInput) taskIntervalInput.value = task?.intervalDays || areaCfg.defaultIntervalDays;
-
-  if (taskTitleInput) taskTitleInput.disabled = fromCurriculum;
-  if (taskFeedInput) taskFeedInput.disabled = fromCurriculum;
-  if (taskRecurring) taskRecurring.disabled = fromCurriculum || !allowRecur;
-  if (taskIntervalInput) taskIntervalInput.disabled = fromCurriculum && !isRecurringCurriculum;
+  if (taskRecurring) {
+    taskRecurring.value = task ? String(Boolean(task.isRecurring)) : "false";
+    taskRecurring.disabled = fromCurriculum;
+  }
+  if (taskIntervalInput) {
+    taskIntervalInput.value = task?.intervalDays || areaCfg.defaultIntervalDays;
+    taskIntervalInput.disabled = fromCurriculum && !isRecurringCurriculum;
+  }
 
   intervalWrapper?.classList.toggle(
     "hidden",
