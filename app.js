@@ -218,7 +218,6 @@ function getEffectiveTask(task, now = Date.now()) {
   return { ...task, isReactivated: false };
 }
 
-/* Her alanda ID/kur sırasına göre en baştaki tamamlanmamış vazife aktif, sonrakiler pasif/kilitli */
 function getAreaSequenceMap(areaId, now = Date.now()) {
   const ordered = state.tasks
     .filter((t) => t.areaId === areaId)
@@ -252,7 +251,6 @@ function canCompleteTask(task) {
   return ordered.slice(0, idx).every((t) => t.status === "done" && !t.isReactivated);
 }
 
-/* Alan doyma durumu: son tamamlama/besleme besleme süresi içindeyse doymuş (yeşil), değilse aç (sarı) */
 function isAreaSaturated(area, now = Date.now()) {
   const cfg = getAreaConfig(area);
   const periodMs = cfg.feedPeriodDays * DAY_MS;
@@ -276,7 +274,6 @@ function isAreaSaturated(area, now = Date.now()) {
   return now - lastFedMs < periodMs;
 }
 
-/* XP: tamamlanan vazife/besleme logları (+BM) toplamı; hiç log yoksa açlık cezası uygulanır */
 function getAreaXp(area, now = Date.now()) {
   if (!XP_AREA_KEYS.has(normKey(area.name))) return 0;
   const logsSum = state.feedLogs
@@ -354,17 +351,18 @@ async function confirmAndRemoveArea(area) {
 }
 
 async function saveTask(payload, id = "") {
-  if (!state.user || !state.activeAreaId) return;
+  if (!state.user) return;
   const uid = state.user.uid;
   const prev = id ? state.tasks.find((t) => t.id === id) : null;
-  const area = state.areas.find((a) => a.id === (prev?.areaId || state.activeAreaId));
+  const targetAreaId = prev?.areaId || state.activeAreaId || state.areas[0]?.id;
+  const area = state.areas.find((a) => a.id === targetAreaId);
   if (!area) return;
+  state.activeAreaId = area.id;
 
   const areaCfg = getAreaConfig(area);
   const now = Date.now();
   const requestedDone = payload.status === "done";
 
-  /* Kur vazifeleri: ad/BM/tekrar statik; tekrarlıda aralık, tümünde butonla durum güncellenir */
   if (prev && isCurriculumTask(prev)) {
     const intervalDays = prev.isRecurring
       ? Math.max(1, parseNum(payload.intervalDays, prev.intervalDays || areaCfg.defaultIntervalDays))
@@ -532,6 +530,9 @@ function renderTimeline() {
   if (state.activeView === "tasks") {
     const cfg = area ? getAreaConfig(area) : null;
     activeTitleEl.textContent = area ? area.name : "Alan Seçiniz";
+    activeMetaEl.textContent = area
+      ? `Besleme: ${cfg.feedPeriodDays} günde bir • BM ${cfg.feedAmount} • ${isAreaSaturated(area, now) ? "Doymuş" : "Aç"}`
+      : "";
   }
 
   if (!state.activeAreaId) {
@@ -555,7 +556,7 @@ function renderTimeline() {
             t.displayStatus === "done"
               ? "✓ Tamamlandı"
               : isLocked
-              ? "Pasif"
+              ? "Pasif (Sıra Bekliyor)"
               : "Aktif";
           const intervalText = t.isRecurring ? `<span>Her ${t.intervalDays || 30} günde</span>` : "";
           const sourceText = isCurriculumTask(t) ? "<span>Kur</span>" : "<span>Özel</span>";
@@ -575,12 +576,18 @@ function renderTimeline() {
         .join("")
     : `<div class="info-card glass"><p>Bu alanda henüz vazife yok. Sağ üstten ekle.</p></div>`;
 
-  timelineEl.querySelectorAll(".task-node:not(.locked)").forEach((node) => {
-    node.onclick = () => {
-      const task = state.tasks.find((t) => t.id === node.dataset.id);
-      if (task) openTaskModal(task);
-    };
-  });
+  timelineEl.onclick = (e) => {
+    const node = e.target.closest(".task-node");
+    if (!node || !timelineEl.contains(node)) return;
+
+    if (node.classList.contains("locked")) {
+      activeMetaEl.textContent = "Önce sıradaki aktif vazifeyi tamamla.";
+      return;
+    }
+
+    const task = state.tasks.find((t) => t.id === node.dataset.id);
+    if (task) openTaskModal(task);
+  };
 }
 
 function renderGuidelinesModal() {
@@ -624,6 +631,8 @@ function renderCurriculumView() {
           <strong>${task.title}</strong>
           <p>Alan: ${task.areaName}</p>
           <div class="rule-tags">
+            <span>${task.isRecurring ? `Tekrarlı (${task.intervalDays || 30}g)` : "Tekrarsız"}</span>
+            <span>BM: ${parseNum(task.feedAmount, 3)}</span>
             <span>${added ? "✓ Eklendi" : "Hazır"}</span>
           </div>
         </div>`;
@@ -736,6 +745,7 @@ function switchView(view) {
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${nextView}`));
   if (nextView === "rules") {
     activeTitleEl.textContent = "Kur Listesi";
+    activeMetaEl.textContent = "Statik kur programları";
   } else {
     renderTimeline();
   }
@@ -759,9 +769,11 @@ const taskIntervalInput = document.getElementById("taskInterval");
 const completeTaskBtn = document.getElementById("completeTaskBtn");
 const deleteTaskBtn = document.getElementById("deleteTaskBtn");
 
-taskRecurring.onchange = () => {
-  intervalWrapper.classList.toggle("hidden", taskRecurring.value !== "true");
-};
+if (taskRecurring) {
+  taskRecurring.onchange = () => {
+    intervalWrapper?.classList.toggle("hidden", taskRecurring.value !== "true");
+  };
+}
 
 function openTaskModal(task = null) {
   const area = state.areas.find((a) => a.id === (task?.areaId || state.activeAreaId));
@@ -805,92 +817,121 @@ function openTaskModal(task = null) {
   taskModal?.classList.add("open");
 }
 
-deleteTaskBtn.onclick = async () => {
-  await removeTask(document.getElementById("taskId").value);
-  taskModal.classList.remove("open");
-};
-
 function openAreaModal(area = null) {
   const locked = area ? isCurriculumArea(area) : false;
   const nameInput = document.getElementById("areaName");
   const periodInput = document.getElementById("areaFeedPeriod");
   const amountInput = document.getElementById("areaFeedAmount");
+  const idInput = document.getElementById("areaId");
+  const titleEl = document.getElementById("areaModalTitle");
   const submitBtn = document.querySelector('#areaForm button[type="submit"]');
 
-  document.getElementById("areaModalTitle").textContent = area
-    ? locked
-      ? "Kur Alanı (Statik)"
-      : "Alanı Düzenle"
-    : "Yeni Alan";
+  if (titleEl) {
+    titleEl.textContent = area
+      ? locked
+        ? "Kur Alanı (Statik)"
+        : "Alanı Düzenle"
+      : "Yeni Alan";
+  }
 
-  document.getElementById("areaId").value = area?.id || "";
-  nameInput.value = area?.name || "";
-  periodInput.value = area ? getAreaConfig(area).feedPeriodDays : 7;
-  amountInput.value = area ? getAreaConfig(area).feedAmount : 3;
-
-  nameInput.disabled = locked;
-  periodInput.disabled = locked;
-  amountInput.disabled = locked;
-  deleteAreaBtn.classList.toggle("hidden", !area || locked);
+  if (idInput) idInput.value = area?.id || "";
+  if (nameInput) {
+    nameInput.value = area?.name || "";
+    nameInput.disabled = locked;
+  }
+  if (periodInput) {
+    periodInput.value = area ? getAreaConfig(area).feedPeriodDays : 7;
+    periodInput.disabled = locked;
+  }
+  if (amountInput) {
+    amountInput.value = area ? getAreaConfig(area).feedAmount : 3;
+    amountInput.disabled = locked;
+  }
+  deleteAreaBtn?.classList.toggle("hidden", !area || locked);
   if (submitBtn) submitBtn.classList.toggle("hidden", locked);
 
-  areaModal.classList.add("open");
+  areaModal?.classList.add("open");
 }
 
-document.getElementById("taskForm").onsubmit = async (e) => {
-  e.preventDefault();
-  const id = document.getElementById("taskId").value;
-  const prev = id ? state.tasks.find((t) => t.id === id) : null;
-  await saveTask(
-    {
-      title: taskTitleInput.value.trim(),
-      feedAmount: parseNum(taskFeedInput.value, 3),
-      isRecurring: taskRecurring.value === "true",
-      intervalDays: parseNum(taskIntervalInput.value, 30),
-      status: prev?.status === "done" ? "done" : "active"
-    },
-    id
-  );
-  taskModal.classList.remove("open");
-};
+const taskFormEl = document.getElementById("taskForm");
+if (taskFormEl) {
+  taskFormEl.onsubmit = async (e) => {
+    e.preventDefault();
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-completeTaskBtn.onclick = async () => {
-  const id = document.getElementById("taskId").value;
-  if (!id) return;
-  await completeTaskAction(id);
-  taskModal.classList.remove("open");
-};
+    try {
+      const id = document.getElementById("taskId")?.value || "";
+      const prev = id ? state.tasks.find((t) => t.id === id) : null;
+      await saveTask(
+        {
+          title: taskTitleInput?.value.trim() || "",
+          feedAmount: parseNum(taskFeedInput?.value, 3),
+          isRecurring: taskRecurring?.value === "true",
+          intervalDays: parseNum(taskIntervalInput?.value, 30),
+          status: prev?.status === "done" ? "done" : "active"
+        },
+        id
+      );
+      taskModal?.classList.remove("open");
+    } catch (err) {
+      console.error("Vazife kaydedilemedi:", err);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  };
+}
+
+if (completeTaskBtn) {
+  completeTaskBtn.onclick = async () => {
+    const id = document.getElementById("taskId")?.value || "";
+    if (!id) return;
+    await completeTaskAction(id);
+    taskModal?.classList.remove("open");
+  };
+}
 
 const deleteAreaBtn = document.getElementById("deleteAreaBtn");
 
-deleteTaskBtn.onclick = async () => {
-  await removeTask(document.getElementById("taskId").value);
-  taskModal.classList.remove("open");
-};
+if (deleteTaskBtn) {
+  deleteTaskBtn.onclick = async () => {
+    const id = document.getElementById("taskId")?.value || "";
+    if (!id) return;
+    await removeTask(id);
+    taskModal?.classList.remove("open");
+  };
+}
 
-document.getElementById("areaForm").onsubmit = async (e) => {
-  e.preventDefault();
-  const id = document.getElementById("areaId").value;
-  await saveArea(
-    {
-      name: document.getElementById("areaName").value.trim(),
-      feedPeriodDays: parseNum(document.getElementById("areaFeedPeriod").value, 7),
-      feedAmount: parseNum(document.getElementById("areaFeedAmount").value, 3)
-    },
-    id
-  );
-  areaModal.classList.remove("open");
-};
+const areaFormEl = document.getElementById("areaForm");
+if (areaFormEl) {
+  areaFormEl.onsubmit = async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("areaId")?.value || "";
+    await saveArea(
+      {
+        name: document.getElementById("areaName")?.value.trim() || "",
+        feedPeriodDays: parseNum(document.getElementById("areaFeedPeriod")?.value, 7),
+        feedAmount: parseNum(document.getElementById("areaFeedAmount")?.value, 3)
+      },
+      id
+    );
+    areaModal?.classList.remove("open");
+  };
+}
 
-deleteAreaBtn.onclick = async () => {
-  await removeArea(document.getElementById("areaId").value);
-  areaModal.classList.remove("open");
-};
+if (deleteAreaBtn) {
+  deleteAreaBtn.onclick = async () => {
+    const id = document.getElementById("areaId")?.value || "";
+    if (!id) return;
+    await removeArea(id);
+    areaModal?.classList.remove("open");
+  };
+}
 
-document.getElementById("openTaskModalBtn").onclick = () => openTaskModal();
-document.getElementById("openAreaModalBtn").onclick = () => openAreaModal();
-document.getElementById("openSidebarBtn").onclick = () => document.getElementById("sidebar").classList.add("open");
-document.getElementById("closeSidebarBtn").onclick = () => document.getElementById("sidebar").classList.remove("open");
+document.getElementById("openTaskModalBtn")?.addEventListener("click", () => openTaskModal());
+document.getElementById("openAreaModalBtn")?.addEventListener("click", () => openAreaModal());
+document.getElementById("openSidebarBtn")?.addEventListener("click", () => document.getElementById("sidebar")?.classList.add("open"));
+document.getElementById("closeSidebarBtn")?.addEventListener("click", () => document.getElementById("sidebar")?.classList.remove("open"));
 document.getElementById("openGuidelinesBtn")?.addEventListener("click", () => {
   renderGuidelinesModal();
   document.getElementById("guidelinesModal")?.classList.add("open");
@@ -898,13 +939,13 @@ document.getElementById("openGuidelinesBtn")?.addEventListener("click", () => {
 document.getElementById("importSelectedCourseBtn")?.addEventListener("click", importSelectedCourse);
 
 document.querySelectorAll("[data-close]").forEach((btn) => {
-  btn.onclick = () => document.getElementById(btn.dataset.close).classList.remove("open");
+  btn.onclick = () => document.getElementById(btn.dataset.close)?.classList.remove("open");
 });
 
 document.querySelectorAll(".nav-btn").forEach((btn) => {
   btn.onclick = () => {
     switchView(btn.dataset.view);
-    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebar")?.classList.remove("open");
   };
 });
 
@@ -912,37 +953,58 @@ getRedirectResult(auth).catch((err) => {
   if (err?.code) authError.textContent = "Google girişi başarısız: " + err.message;
 });
 
-document.getElementById("googleLoginBtn").onclick = async () => {
-  authError.textContent = "";
-  try {
-    await signInWithPopup(auth, googleProvider);
-  } catch (err) {
-    if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
-      await signInWithRedirect(auth, googleProvider);
-      return;
+const isStandalonePwa =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true;
+
+const googleLoginBtn = document.getElementById("googleLoginBtn");
+if (googleLoginBtn) {
+  googleLoginBtn.onclick = async () => {
+    authError.textContent = "";
+    try {
+      if (isStandalonePwa) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      if (
+        err?.code === "auth/popup-blocked" ||
+        err?.code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+      if (err?.code === "auth/popup-closed-by-user") {
+        authError.textContent = "Giriş penceresi kapatıldı. Tekrar deneyin.";
+        return;
+      }
+      authError.textContent = `Google girişi başarısız (${err?.code || "unknown"}): ${err?.message || ""}`;
     }
-    authError.textContent = `Google girişi başarısız (${err.code || "unknown"}): ${err.message}`;
-  }
-};
+  };
+}
 
-document.getElementById("emailAuthForm").onsubmit = async (e) => {
-  e.preventDefault();
-  authError.textContent = "";
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      document.getElementById("authEmail").value.trim(),
-      document.getElementById("authPassword").value
-    );
-  } catch {
-    authError.textContent = "Giriş yapılamadı: E-posta veya şifre hatalı.";
-  }
-};
+const emailAuthFormEl = document.getElementById("emailAuthForm");
+if (emailAuthFormEl) {
+  emailAuthFormEl.onsubmit = async (e) => {
+    e.preventDefault();
+    authError.textContent = "";
+    try {
+      await signInWithEmailAndPassword(
+        auth,
+        document.getElementById("authEmail")?.value.trim() || "",
+        document.getElementById("authPassword")?.value || ""
+      );
+    } catch {
+      authError.textContent = "Giriş yapılamadı: E-posta veya şifre hatalı.";
+    }
+  };
+}
 
-document.getElementById("registerBtn").onclick = async () => {
+document.getElementById("registerBtn")?.addEventListener("click", async () => {
   authError.textContent = "";
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
+  const email = document.getElementById("authEmail")?.value.trim() || "";
+  const password = document.getElementById("authPassword")?.value || "";
   if (password.length < 6) {
     authError.textContent = "Şifre en az 6 karakter olmalı.";
     return;
@@ -952,13 +1014,13 @@ document.getElementById("registerBtn").onclick = async () => {
   } catch (err) {
     authError.textContent = err.message;
   }
-};
+});
 
 document.getElementById("logoutBtn")?.addEventListener("click", () => signOut(auth));
 
 onAuthStateChanged(auth, (user) => {
   state.user = user;
-  authGate.classList.toggle("hidden", Boolean(user));
+  authGate?.classList.toggle("hidden", Boolean(user));
   if (user) {
     subscribeUserData(user.uid);
   } else {
