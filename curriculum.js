@@ -2,79 +2,244 @@ export const CURRICULUM_GUIDELINES = [
   {
     title: "Umumi Düsturlar",
     items: [
-      "Her bir kur, dönemlik hedeflerle ilerler; tamamlanamayan kısımlar ara tatillerde kapatılır.",
-      "Önceki kurun temel hatları oturmadan üst kurdaki ağır vazifelere yüklenilmez.",
-      "Tekrarlı vazifelerde aksama olduğunda zinciri sıfırlamak yerine bugünkü tura dönülür."
+      "Her bir kur, bir egitim yilinin yari doneminde bitebilecek sekilde hazirlanmistir.",
+      "Her kuru donem sonuna kadar bitirmek esas olmakla birlikte, donem icinde bitirilemeyen kisimlar yaz ve kis calismalari ile tatil donemleri icinde tamamlanacaktir.",
+      "Kurdaki bazi maddeleri vaktinden once bitirenler, o kisim icin bir ust kura gecebilirler.",
+      "Donemlik kur hedefleri, hazirlanan aylik ve haftalik tablolardan da takip edilebilecektir.",
+      "Hangi bolumde gunluk ne kadar calisma yapilirsa hedeflerin yetisecegine dair bilgiler ilgili tablodan ogrenilecektir.",
+      "Tum bolumler 4 ay uzerinden planlanmisken yazi maddesi 6 ay uzerinden hesaplanmistir. Buna gore gunde yarim sayfa (11 satir) yazan kimse planlanan hedefe 6 ayda biiznillah ulasmis olacaktir.",
+      "Kurlar tamamlanirken en fazla bir ust kurdan bolumler alinabilir.",
+      "Her bir kuru tamamlayanlara bitirme sertifikasi verilecektir.",
+      "10 kurun tamamini bitirenlere ise icazetname (diploma) verilecektir."
     ]
   },
   {
-    title: "Besleme ve Tekrar Mantığı",
+    title: "Kur'an-ı Kerim Bölümü",
     items: [
-      "Günlük besleme alanlarında (Kur'ân-ı Kerim, Mütalaa, Yazı) kısa ama kesintisiz maruziyet esastır.",
-      "Haftalık alanlarda (Ezber, Kitap Okuma, Mütalaa Verme) aralık dolmadan tekrar açılmaması önerilir."
+      "Kuran ve tecvid egitimi bolumu bitiminde imtihan yapilmayacak, talebenin hatasiz Kuran okur seviyeye gelmis olmasi dikkate alinacaktir.",
+      "Birinci kurda okunmasi gereken 3 cuz, hoca nezaretinde okutulmalidir.",
+      "Cuma geceleri, birlikte veya munferiden (Persembe gunu aksami) Yasin-i Serif okunacaktir.",
+      "Imam ve muezzin gibi kiraat dersi verebilecek hocalar tarafindan talebelere kiraat talimi gordurulmelidir.",
+      "Kuran okumanin fazileti, Kuranin tarihcesi, kiraat, talim, meharic-i huruf, tecvid, kiraat-i asere gibi temel kavramlar hakkinda talebelere bilgi verilmelidir.",
+      "Gorsel ve isitsel materyallerden istifade edilmelidir.",
+      "Temel seviyede kiraat talim ve tecvid derslerinden sonra, istidatli ve istekli olanlar makam dersleri almaya tesvik edilmelidir.",
+      "Kuran tilavetinde hizdan ziyade dogru okumak esas olmakla birlikte, talebe bir sahifeyi ideal olarak ortalama 2 dakikada okuyabilir seviyeye gelmelidir.",
+      "Imamlik ve muezzinlik egitimi geciktirilmeden verilip, namazlarda firsat verilip kendini yetistirmesi saglanmalidir.",
+      "Duzenli Kuran okumayi temin edebilmek icin cesitli zamanlarda tesvik ve telkinlerde bulunulmali, talebe kesinlikle hatim programlarina dahil edilmelidir.",
+      "Kuran ezberlerinin muhafazasini temin icin bunlarin hem ferdi kilinan namazlarda, hem de imamete gecerek okunmasi tesvik edilmelidir."
+    ]
+  },
+  {
+    title: "Risale-i Nur Mütalaa Bölümü",
+    items: [
+      "Osmanlıca eğitime başlarken yeni hazırlanan Usûl esas alınacaktır. Hususan, Birinci Söz'ün her bir satırı yirmişer defa okunup yazılmalı ve ezber edilmeli kaidesi mutlaka uygulanmalıdır.",
+      "Yeni gelen talebenin birinci senenin sonuna kadar, risaleleri, tecrübeli birinin nezaretinde anlayarak mütalaa etmesine dikkat edilmelidir.",
+      "Kat vakıfları ile tecrübeli talebeler, yeni olanlara mütalaa usûlünü bizzat tatbik ederek göstermelidir.",
+      "Yeni talebelerin okumayı hızlandırmaları için, program haricinde de ayrıyeten okuma çalışmaları yapmaları dikkat edilmesi gereken çok önemli bir husustur.",
+      "Mütalaa yapılacak yerler, anlayarak okunmalı, sayfa kenarındaki lügatlerden muhakkak faydalanılmalıdır. Anlaşılmayan yerler not edilerek bilenlere sorulmalıdır.",
+      "Okuma hızının, 3. kurun başlangıcında, bir sayfayı 5 dakikada okuyabilecek seviyeye gelmesi hedeflenmelidir.",
+      "Okul ve ders durumlarına göre müsait olan kardeşlerin, kurlarda belirtilen sınırlara bağlı kalmaksızın daha fazla mütalaa yapmaları teşvik ve tavsiye edilmelidir. Bunu temin için sene boyunca periyodik olarak okuma kampanyaları düzenleyerek, mükâfat ve hediyelerle talebeler teşvik edilmelidir. Herhangi bir eser mütalaa edilmeden önce fihrist kısmı öncelikle okunmalıdır.",
+      "Herhangi bir eser mütalaa edilmeden önce fihrist kısmı okunmalıdır.",
+      "Talebenin risaleler hakkında fihristik malumat sahibi olmasını sağlamak için, mütalaa boyunca ve sonrasında fihrist çıkarma, soru-cevap, lügat-ıstılah bilgisi, fihrist imtihanı gibi çalışmalar yapılmalıdır.",
+      "Mütalaalar mümkün mertebe not almak suretiyle yapılmalı. Hususan tespit edilen bazı güzel cümleler ve nükter kaydedilmelidir.",
+      "Mütalaaların sağlıklı bir şekilde yapılabilmesi için her kardeşin okuyacağı kitabı temin etmesi ve mümkünse kendi kitabı üzerinden mütalaa yapması tavsiye edilmelidir.",
+      "Talebenin okuma esnasında önemli gördüğü yerleri, anlamadığı yerleri renkli kalemlerle işaretlemesi tavsiye edilmelidir. Bu işaretlemelerin, sonraki okumalarda çok faydalı olacağı kendilerine belirtilmelidir.",
+      "Mütalaalarda anlamayı arttıran ve daha zevkli hale getiren unsurlardan birisi de grup mütalaalarıdır. Bu konuda hafta sonları, resmi tatil günleri bir fırsat olarak değerlendirilmeli vakfın veya yetişkin bir kardeşin başkanlığında grup mütalaası yapılmalıdır. Lakin grup mütalaaları tek bir kişinin konuştuğu ders ortamına dönmemelidir.",
+      "İdeal olarak 4-5 kişiden oluşan bu gruplarda talebe kardeşlerin seviyelerine göre konular seçilmeli ve kardeşlerin istidatlarını ve özgüvenlerini geliştirmek için mütalaaya aktif katılımları sağlanıp bu ortak faaliyetten tefeyyüz etmeleri hedeflenmelidir. Yine dönem içinde başka şehirlerden seviyesi yakın talebelerin katılımıyla grup mütalaası çalışmaları planlanabilir.",
+      "Yaz ve kış çalışmalarında toplu bir müzakere saati belirlenerek, her talebenin günlük mütalaasından çıkardığı bir hakikati, soru cevap eşliğinde paylaşması sağlanmalıdır. Bu çalışma toplum önünde kardeşlerin irticali konuşma kabiliyetlerini geliştirip hakikatleri savunabilme becerisini inkişaf ettirecektir.",
+      "Talebenin yetişme seviyesini derinleştirmek için kendilerine ilmî mütalaa ve araştırma konuları verilebilir.",
+      "Talebeyi yetiştirmeye yönelik bu gibi çalışmaların tanziminde, onların seviyelerine, okul saatlerinin durumuna, istekli oluşlarına, öncesinde güzelce motive edilmelerine son derece dikkat edilmelidir. Günlük ve haftalık mecburi olan çalışma saatleri dışındaki çalışmalara teşvik ederken, talebenin ağır bir yük altında kalmasına veya öyle tevehhüm etmesine Azamî itina gösterilmelidir."
+    ]
+  },
+  {
+    title: "Mütalaa Verme Bölümü",
+    items: [
+      "Mütalaa verme, her dönem için iki küçük risaleyle sınırlıdır.",
+      "Mütalaa verme bölümünü tamamlamak için, kurlarda belirtilen risaleler hafta sonu veya hafta içindeki müsait vakitlerde çalışılacaktır.",
+      "Bu çalışmayla hedeflenen, talebenin kendi kendine risaleleri doğru anlayarak, konuya hâkim olarak başkalarına noksansız aktarabilmesi melekesini geliştirmektir.",
+      "Mütalaa verme becerisinin gelişmesi için talebe yalnız olarak veya tecrübeli bir arkadaşının yardımıyla çalışabilir. Mütalaa verilirken (arz edilirken) her bir satırın ne anlama geldiğini bilmeyen birinin anlayabileceği bir açıklıkta izah edilmeye çalışılmalıdır.",
+      "Mütalaa edilen sayfanın bütün lügatleri, ayet, hadis, Arabi ve Farisi ibare mealleri öğrenilmelidir. Neticede bir cemaat önünde ders yapacakmış gibi o risaledeki bütün cümleleri izah edebilecek bir seviyeye ulaşılmalıdır.",
+      "Her bir sayfa çalışıldıktan sonra, -duruma göre- vakfa, kat vakfına veya yetişkin olan arkadaşlara arz edilmelidir. Bunda da hafta sonları veya boş vakitler tercih edilmelidir. Akşam programları bu çalışmayla meşgul edilmemelidir."
+    ]
+  },
+  {
+    title: "Yazı Çalışması Bölümü",
+    items: [
+      "Yazıya yeni başlayan talebelere, yazının fazilet ve ehemmiyetine dair dipnotta adresi verilen izahlar muhakkak sık aralıklarla anlatılarak şuur kazandırılmalıdır.",
+      "Yazı çalışması akşam belirli bir saatte topluca yapılabileceği gibi gün içinde ferdî olarak da yapılabilir.",
+      "Bütün kurlar için günlük yazı miktarı ortalama yarım sayfadır. Bununla birlikte şartları müsait olanların, günlük yazılarını bir sayfaya tamamlamaları ve külliyatı olabilecek en yakın zamanda yazarak bitirmeleri hedeflenmelidir.",
+      "Yazıya yeni başlayan kardeşimize, ilk günlerde, kâğıdın takılışı, divitin tutuluşu, divite mürekkep alınışı ve harflerin yazılışı gibi durumlar incelikleriyle bizzat uygulamalı olarak gösterilip öğretilmelidir. Güzel bir örnek olmak için, özellikle ilk zamanlarda, yenilerle birlikte yazı yazmalı ve sorularına ve ihtiyaçlarına cevap verilmelidir.",
+      "Yazılar yavaş ve dikkatli yazılmalı, acele ve savruk bir şekilde yazılmamalıdır. Zira yazı çalışması nasıl başlarsa ileriki yıllarda da o şekilde devam edeceğinden başlangıçtaki yazılar ihtimamla yazılmalıdır.",
+      "Kardeşlerin güzel bir hatta sahip olmaları için ayrıca güzel yazı çalışması yapılmalıdır. İlk kurda talebe için hazırlanan hüsn-i hat çalışması titizlikle yapılmalıdır. Daha sonra ise Muhtasar Hüsn-i Hat kitabı eser yazmaya başlamadan yazılıp doldurulmalıdır.",
+      "Her talebenin kendine ait diviti, kalem ucu, kâğıdı, eseri, cetveli olmalı ve bunları güzel bir dosya içinde özenle muhafaza etmelidir.",
+      "Neticede, yazılan sayfalar muhakkak cilttirilerek bir eser haline getirilmeli, talebe bu noktada eser sahibi olmaya teşvik edilmelidir.",
+      "Talebe, il dışı ziyaretlerde veya tatillerde yazı takımını yanında taşımaya teşvik edilmelidir. Tatile giden arkadaşların memleketlerinde de yazılarını aksatmamaları için gerekli teşvikler yapılmalıdır.",
+      "Yazılar abdestli ve sarıklı olarak, mümkün olduğunca yazılan yer tefekkür edilerek yazılmalıdır.",
+      "Yazı esnasında manevi bir atmosferin tesisi için malayani konuşmalardan ictinab ederek yazının manasına muvafık ahval içerisinde olmaya çalışılmalıdır.",
+      "Medreseemizde yazı masaları kolay ulaşılabilen, çok kişinin beraber yazabileceği bir ortamda olmalıdır. Mümkünse \"yazı köşesi\" olarak cazibedar bir yer tahsis edilmelidir.",
+      "\"İbadetlerin en efdali az da olsa devamlı olanıdır.\" hadis-i şerifince, yazı hizmetinin, aksatılmadan devam ettirilen günlük bir alışkanlık hâline gelmesi temin edilmeye çalışılmalıdır.",
+      "Muhterem Hocamızın yazılı duasına mazhar olmak için, kitabın sonundaki dua sayfasının yazılması unutulmamalıdır. Ayrıca imzalatmak üzere götürülecek eserlerin büyük eserlerden olmasına dikkat edilmelidir."
+    ]
+  },
+  {
+    title: "Ezber Çalışması Bölümü",
+    items: [
+      "Talebe kardeşlere yeri geldiğince ilimde ezberin yeri ve önemine dair hatırlatmalar yapılmalıdır.",
+      "Kuran ve dua ezberi yaparken ezberden önce yapılacak ön hazırlık çalışmasıyla tecvid ve kıraat kaidelerine uygun okuma temin edilmelidir. Zira düzgün okuyamayan düzgün ezberleyemez.",
+      "Risale-i Nur'u anlamada ezberin önemi dipnottaki2 adresten anlatılmalıdır.",
+      "Günlerin uzunluk ve kısalıklarına, ulaşım ve ders durumlarına göre ezber zamanı sabah veya akşam vakitlerine kaydırılabilir. Ancak sabah namazından sonra zihnin daha berrak olduğu ve o vaktin feyiz ve bereketi cihetiyle mümkün mertebe sabah ezberi tercih edilmelidir.",
+      "Gece yatmadan önce 10-15 dakika ezber edilecek satırlar mütalaa edilerek, lügatleri öğrenilerek, tekrar tekrar okuyarak hazırlık yapılması ilmen sabittir ki, sabahleyin ezberin kolaylıkla yapılmasını sağlayacaktır.",
+      "Ezber yapılacak risale herkesin kendisine ait olmalıdır. Nerede hata yaptığı kurşun kalemle işaretlenerek sonraki tekrarlarda o işaretlerden yararlanılmalıdır.",
+      "Ezberin sağlam ve pişkin olması esas olmalı, ezber verirken üçten fazla hata yapıldığında tekrar pişirip getirmesi istenmelidir.",
+      "Özellikle haftalık ezber hedeflerinin tutturulmasına dikkat edilmelidir. Hafta içinde eksik kalan ezberler hafta sonunda tamamlanmalıdır. Zaruret olmadıkça haftanın her günü sabah ezber alışkanlığı yerleştirilmelidir.",
+      "Ezber edilen yerin anlamadan ezberlenmesine müsaade edilmemeli. Ezber yapmaya başlamadan önce, ezberlenecek kısım lügatleriyle birlikte anlayarak mütalaa edilmelidir.",
+      "Ezberlerin sağlam ve kalıcı olabilmesi için tekrarlara ve tamamının pişirilerek verilmesine dikkat edilmelidir.",
+      "Arkadaşların özgüvenini arttırmak ve başkalarını da ezbere teşvik etmek adına ezberlenen risaleler topluluk önünde, umumî derslerde okutulmalıdır.",
+      "Namaz tesbihatının ezberini kolaylaştırmak için, toplu tesbihatlar esnasında tesbihat yüzünden okunarak takip edilmelidir."
+    ]
+  },
+  {
+    title: "Kitap Okuma Çalışması",
+    items: [
+      "Kitap okuma çalışması da her dönem için iki küçük kitapla sınırlıdır. Yalnız Tarihçe-i Hayat büyük olduğu için onlar da birer kitap olarak okunacaktır.",
+      "Bu kitaplar, medrese talebelerinin okuması gerçekten çok faydalı olacak ve Risâle-i Nur eğitim ve terbiyesine ciddi katkı sağlayacak olan kitaplardır.",
+      "Kitaplar, günlük program saatlerinde değil, hafta içi veya hafta sonu bulunacak boş vakitlerde okunmalıdır.",
+      "Sene içerisinde bitirmeye çalışmakla beraber bitirilemediği takdirde yaz tatilleri de bu kitapların okunması için fırsat olarak değerlendirilmelidir."
+    ]
+  },
+  {
+    title: "Şeadetname",
+    items: [
+      "Şehadetname çalışmaları kur sisteminde 5. ve 7. kurlarda gösterilmiş olmakla beraber talebeye ilk zamanlardan itibaren şehadetnamenin önemi anlatılmalıdır. Bazı talebelerle daha evvelki kurlarda da şehadetname çalışmasına başlanabilir. Çalışma zamanı olarak hafta sonları, varsa hafta içi müsait vakitler, tatil zamanları değerlendirilebilir."
     ]
   }
 ];
 
 export const DEFAULT_AREAS = [
   {
-    name: "Kur'ân-ı Kerim",
+    name: "Kur'an okuma",
     feedPeriodDays: 1,
-    feedAmount: "1 sayfa / 2 dk",
+    feedAmount: 3,
+    defaultIntervalDays: 30,
     desc: "Tilavet, tecvid ve hatasız okuma çizgisi."
   },
   {
-    name: "Risale-i Nur Mütalaası",
+    name: "Risale-i Nur mütalaası",
     feedPeriodDays: 1,
-    feedAmount: "1 sayfa / 5 dk",
+    feedAmount: 3,
+    defaultIntervalDays: 30,
     desc: "Lügatli ve notlu mütalaa akışı."
   },
   {
-    name: "Yazı Çalışması",
+    name: "Yazı çalışması",
     feedPeriodDays: 1,
-    feedAmount: "0.5 sayfa (11 satır)",
+    feedAmount: 3,
+    defaultIntervalDays: 30,
     desc: "Düzenli hat ve eser yazımı."
   },
   {
-    name: "Ezber Çalışması",
+    name: "Ezber çalışması",
     feedPeriodDays: 7,
-    feedAmount: "Haftalık set",
+    feedAmount: 21,
+    defaultIntervalDays: 7,
     desc: "Dua, sure ve risale ezberlerinin pişirilmesi."
   },
   {
-    name: "Okunacak Kitaplar",
+    name: "Kitap okuma",
     feedPeriodDays: 7,
-    feedAmount: "Haftalık bölüm",
+    feedAmount: 21,
+    defaultIntervalDays: 30,
     desc: "Destekleyici okuma vazifeleri."
   },
   {
-    name: "Mütalaa Verme Çalışması",
+    name: "Mütalaa verme",
     feedPeriodDays: 7,
-    feedAmount: "Haftalık arz",
+    feedAmount: 21,
+    defaultIntervalDays: 30,
     desc: "Anlatarak ve izah ederek arz çalışması."
   },
   {
     name: "Şehadetname",
     feedPeriodDays: 7,
-    feedAmount: "Çeviri / Kavaid",
+    feedAmount: 7,
+    defaultIntervalDays: 30,
     desc: "İleri seviye metin çeviri ve kavaid vazifeleri."
   }
 ];
 
 const AREA_DEFAULTS = {
-  "Kur'ân-ı Kerim": { isRecurring: false, intervalDays: 1, feedAmount: "1 sayfa / gün" },
-  "Risale-i Nur Mütalaası": { isRecurring: false, intervalDays: 1, feedAmount: "1-2 sayfa / gün" },
-  "Yazı Çalışması": { isRecurring: false, intervalDays: 1, feedAmount: "0.5 sayfa / gün" },
-  "Ezber Çalışması": { isRecurring: true, intervalDays: 7, feedAmount: "Haftalık ezber", cooldownDays: 7 },
-  "Okunacak Kitaplar": { isRecurring: false, intervalDays: null, feedAmount: "1 bölüm" },
-  "Mütalaa Verme Çalışması": { isRecurring: true, intervalDays: 7, feedAmount: "Haftalık arz", cooldownDays: 7 },
-  "Şehadetname": { isRecurring: true, intervalDays: 7, feedAmount: "Arşiv / Kavaid" }
+  "Kur'an okuma": {
+    isRecurring: false,
+    intervalDays: null,
+    feedAmount: 3,
+    feedPeriodDays: 1
+  },
+  "Risale-i Nur mütalaası": {
+    isRecurring: true,
+    intervalDays: 30,
+    feedAmount: 3,
+    feedPeriodDays: 1
+  },
+  "Yazı çalışması": {
+    isRecurring: false,
+    intervalDays: null,
+    feedAmount: 3,
+    feedPeriodDays: 1
+  },
+  "Ezber çalışması": {
+    isRecurring: true,
+    intervalDays: 7,
+    feedAmount: 21,
+    feedPeriodDays: 7,
+    cooldownDays: 7
+  },
+  "Kitap okuma": {
+    isRecurring: true,
+    intervalDays: 30,
+    feedAmount: 21,
+    feedPeriodDays: 7
+  },
+  "Mütalaa verme": {
+    isRecurring: true,
+    intervalDays: 30,
+    feedAmount: 21,
+    feedPeriodDays: 7,
+    cooldownDays: 7
+  },
+  "Şehadetname": {
+    isRecurring: false,
+    intervalDays: null,
+    feedAmount: 7,
+    feedPeriodDays: 7
+  }
+};
+
+const CATEGORY_TO_AREA = {
+  "Kur'ân-ı Kerim": "Kur'an okuma",
+  "Kur'an okuma": "Kur'an okuma",
+  "Risale-i Nur Mütalaası": "Risale-i Nur mütalaası",
+  "Risale-i Nur mütalaası": "Risale-i Nur mütalaası",
+  "Yazı Çalışması": "Yazı çalışması",
+  "Yazū Çalışması": "Yazı çalışması",
+  "Yazı çalışması": "Yazı çalışması",
+  "Ezber Çalışması": "Ezber çalışması",
+  "Ezber çalışması": "Ezber çalışması",
+  "Okunacak Kitaplar": "Kitap okuma",
+  "Kitap okuma": "Kitap okuma",
+  "Mütalaa Verme Çalışması": "Mütalaa verme",
+  "Mütalaa verme": "Mütalaa verme",
+  "Şehadetname": "Şehadetname"
 };
 
 function mapTasks(level, rawTasks) {
   return rawTasks.map((t) => {
-    const areaName = t.category === "Yazū Çalışması" ? "Yazı Çalışması" : t.category;
-    const def = AREA_DEFAULTS[areaName] || { isRecurring: false, intervalDays: null, feedAmount: "1 birim" };
+    const areaName = CATEGORY_TO_AREA[t.category] || t.category;
+    const def = AREA_DEFAULTS[areaName] || {
+      isRecurring: false,
+      intervalDays: null,
+      feedAmount: 3,
+      feedPeriodDays: 7
+    };
     return {
       id: t.id,
       title: t.title,
@@ -83,6 +248,7 @@ function mapTasks(level, rawTasks) {
       isRecurring: def.isRecurring,
       intervalDays: def.intervalDays,
       feedAmount: def.feedAmount,
+      feedPeriodDays: def.feedPeriodDays,
       ...(def.cooldownDays ? { cooldownDays: def.cooldownDays } : {})
     };
   });

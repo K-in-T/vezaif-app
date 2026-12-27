@@ -19,7 +19,7 @@
   <div class="auth-gate" id="authGate">
     <div class="auth-card glass">
       <h1 class="brand">Terak</h1>
-      <p class="subtitle">Alanlarını ve çizgi akışını senkronize etmek için giriş yap.</p>
+      <p class="subtitle">Verilerini muhafaza etmek için giriş yap.</p>
 
       <form id="emailAuthForm">
         <label>
@@ -44,24 +44,20 @@
   </div>
 
   <div class="app-shell">
-    <!-- Sol Panel: Sayaçlar, Navigasyon, Alanlar & Çıkış -->
+    <!-- Sol Panel -->
     <aside class="sidebar glass" id="sidebar">
       <div class="sidebar-header">
         <h1 class="brand">Terak</h1>
         <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="Menüyü kapat">×</button>
       </div>
 
-      <!-- 1. Sayaçlar -->
       <div class="status-counter" id="statusCounter"></div>
 
-      <!-- 2. Navigasyon Butonları -->
       <nav class="main-nav">
         <button class="nav-btn active" data-view="tasks">Vazifeler</button>
-        <button class="nav-btn" data-view="analytics">Analiz</button>
-        <button class="nav-btn" data-view="rules">Kur Listesi</button>
+        <button class="nav-btn" data-view="rules">Medrese Programları</button>
       </nav>
 
-      <!-- 3. Alanlar -->
       <div class="areas-section">
         <div class="section-head">
           <span>Alanlar</span>
@@ -70,7 +66,6 @@
         <ul class="area-list" id="areaList"></ul>
       </div>
 
-      <!-- 4. Çıkış Yap -->
       <div class="sidebar-footer">
         <button type="button" class="logout-btn" id="logoutBtn">⎋ Çıkış Yap</button>
       </div>
@@ -85,26 +80,19 @@
           <p class="subtitle" id="activeMeta"></p>
         </div>
         <div class="topbar-actions">
-          <button class="primary-btn" id="openTaskModalBtn">+ Vazife</button>
+          <button class="primary-btn" id="openTaskModalBtn">Vazife Ekle</button>
         </div>
       </header>
 
-      <!-- 1. Vazifeler (Yeniden Eskiye Çizgi Akışı) -->
       <section class="view active" id="view-tasks">
         <div class="timeline" id="timeline"></div>
       </section>
 
-      <!-- 2. Analiz Ekranı -->
-      <section class="view" id="view-analytics">
-        <div class="analytics-grid" id="analyticsGrid"></div>
-      </section>
-
-      <!-- 3. Kur Listesi (Bilgi & Kur Yükleme Ekranı) -->
       <section class="view" id="view-rules">
         <div class="rules-header glass">
           <div>
             <h3>Kur Programları</h3>
-            <p class="subtitle">Alanları ve tekrar/besleme özellikli vazifeleri tek tıkla aç.</p>
+            <p class="subtitle">"İlmi Çin’de de olsa talep edin, çünkü ilim talep etmek her müslümana farzdır."</p>
           </div>
           <div class="rules-header-actions">
             <button type="button" class="icon-btn" id="openGuidelinesBtn" title="Yönerge & Düsturlar" aria-label="Yönerge">ℹ️</button>
@@ -118,7 +106,7 @@
     </main>
   </div>
 
-  <!-- Yönerge & Düsturlar Modalı -->
+  <!-- Yönerge Modalı -->
   <div class="modal-backdrop" id="guidelinesModal">
     <div class="modal glass modal-wide">
       <div class="modal-header">
@@ -139,32 +127,21 @@
       <form id="taskForm">
         <input type="hidden" id="taskId" />
         <label>
-          Vazife Başlığı
+          Vazife Adı
           <input type="text" id="taskTitle" required placeholder="Örn: 20 sayfa okuma" />
         </label>
         <label>
           Tekrar Durumu
           <select id="taskRecurring">
-            <option value="false">Tekrarsız (Tek Seferlik)</option>
+            <option value="false">Tekrarsız</option>
             <option value="true">Tekrarlı</option>
           </select>
         </label>
         <label id="intervalWrapper" class="hidden">
-          Tekrar Aralığı (Gün)
-          <input type="number" id="taskInterval" min="1" value="1" />
+          Kaç gün aralıkla tekrarlansın?
+          <input type="number" id="taskInterval" min="1" value="30" />
         </label>
-        <label>
-          İlerleme / Besleme (%)
-          <input type="number" id="taskProgress" min="0" max="100" value="0" />
-        </label>
-        <label>
-          Durum
-          <select id="taskStatus">
-            <option value="active">Aktif (Sıradaki)</option>
-            <option value="pending">Bekliyor</option>
-            <option value="done">Tamamlandı</option>
-          </select>
-        </label>
+        <button type="button" class="secondary-btn" id="completeTaskBtn">✓ Tamamlandı Olarak İşaretle</button>
         <div class="modal-actions">
           <button type="button" class="danger-btn hidden" id="deleteTaskBtn">Sil</button>
           <button type="submit" class="primary-btn">Kaydet</button>
@@ -191,8 +168,8 @@
           <input type="number" id="areaFeedPeriod" min="1" value="7" required />
         </label>
         <label>
-          Besleme Miktarı (Örn: 1 sayfa / 2 dk)
-          <input type="text" id="areaFeedAmount" required placeholder="Örn: 30 dk" />
+          Tecrübe Bedeli
+          <input type="number" id="areaFeedAmount" min="0" value="3" required />
         </label>
         <div class="modal-actions">
           <button type="button" class="danger-btn hidden" id="deleteAreaBtn">Sil</button>

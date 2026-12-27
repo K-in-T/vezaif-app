@@ -108,7 +108,7 @@ body {
   padding: 20px;
 }
 
-/* Sol Panel (Sidebar) */
+/* Sol Panel */
 .sidebar {
   display: flex;
   flex-direction: column;
@@ -133,27 +133,6 @@ body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.counter-pill {
-  font-size: 0.78rem;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: rgba(255, 255, 255, 0.9);
-  display: flex;
-  justify-content: space-between;
-}
-
-.counter-pill.done {
-  background: rgba(74, 222, 128, 0.18);
-  border-color: rgba(74, 222, 128, 0.45);
-}
-
-.counter-pill.warn {
-  background: rgba(251, 191, 36, 0.18);
-  border-color: rgba(251, 191, 36, 0.45);
 }
 
 .main-nav {
@@ -214,6 +193,19 @@ body {
   align-items: center;
 }
 
+/* Alan çerçevesi: doymamış/aç sarı, doymuş yeşil */
+.area-item.area-hungry,
+.area-card.area-hungry {
+  border-color: #eab308;
+  box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.45);
+}
+
+.area-item.area-saturated,
+.area-card.area-saturated {
+  border-color: #22c55e;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.45);
+}
+
 .area-edit-btn {
   background: transparent;
   border: 0;
@@ -258,8 +250,6 @@ body {
   gap: 12px;
   padding: 14px 18px;
   background: rgba(17, 24, 39, 0.92);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .topbar-title {
@@ -298,7 +288,7 @@ body {
   display: block;
 }
 
-/* Yeniden Eskiye Çizgi Akışı (Timeline) */
+/* Çizgi Akışı */
 .timeline {
   position: relative;
   display: flex;
@@ -341,32 +331,19 @@ body {
   background: rgba(255, 255, 255, 0.15);
 }
 
-/* Tamamlanmış Vazife Görünümü */
+.task-node.locked {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
 .task-node.done {
-  opacity: 0.55;
+  opacity: 0.65;
   border-style: dashed;
-  border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: none;
 }
 
 .task-node.done .task-title {
   text-decoration: line-through;
   color: rgba(255, 255, 255, 0.75);
-}
-
-.task-node.done::before {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
-}
-
-.task-node.last-done-focus {
-  outline: 2px solid rgba(74, 222, 128, 0.75);
-  outline-offset: 2px;
-}
-
-.task-node.active {
-  border-color: rgba(255, 255, 255, 0.7);
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.18);
 }
 
 .task-node.active::before {
@@ -388,20 +365,6 @@ body {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-}
-
-.progress-track {
-  margin-top: 12px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 999px;
 }
 
 /* Analiz & Kur Listesi */
@@ -468,13 +431,39 @@ body {
   gap: 8px;
   flex-wrap: wrap;
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.85);
 }
 
 .rule-tags span {
   padding: 3px 8px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.12);
+}
+
+/* XP Özeti */
+.xp-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xp-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.xp-pill.total {
+  border-color: rgba(234, 179, 8, 0.55);
+}
+
+.xp-pill.muted {
+  opacity: 0.75;
 }
 
 /* Butonlar & Modallar */
@@ -550,7 +539,6 @@ body {
   flex-direction: column;
   gap: 6px;
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.85);
 }
 
 .modal-header {
@@ -605,7 +593,6 @@ select option {
   display: none;
 }
 
-/* Mobil Uyum */
 @media (max-width: 768px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -631,4 +618,10 @@ select option {
   .mobile-close {
     display: inline-flex;
   }
+}
+
+.modal-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
