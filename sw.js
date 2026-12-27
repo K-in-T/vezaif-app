@@ -1,4 +1,4 @@
-const CACHE_NAME = "terak-shell-v5";
+const CACHE_NAME = "terak-shell-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,13 +9,22 @@ const ASSETS = [
   "./manifest.json",
   "./images/bg.png",
   "./images/icon-192.png",
-  "./images/icon-512.png",
-  "./images/maskable-512.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.all(
+        ASSETS.map(async (asset) => {
+          try {
+            const res = await fetch(asset, { cache: "no-store" });
+            if (res.ok) await cache.put(asset, res);
+          } catch {
+            // Eksik varlık kurulumu kırmasın
+          }
+        })
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -37,13 +46,20 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== location.origin) return;
 
-  // HTML ve manifest için önce ağ, olmazsa önbellek
-  if (event.request.mode === "navigate" || url.pathname.endsWith(".json")) {
+  const isFreshAsset =
+    event.request.mode === "navigate" ||
+    url.pathname.endsWith(".json") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+
+  if (isFreshAsset) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
           return res;
         })
         .catch(() => caches.match(event.request))

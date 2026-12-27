@@ -4,6 +4,8 @@ import {
   googleProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut,
@@ -13,6 +15,7 @@ import {
   updateDoc,
   deleteDoc,
   addDoc,
+  writeBatch,
   query,
   orderBy,
   onSnapshot,
@@ -45,6 +48,10 @@ const activeTitleEl = document.getElementById("activeTitle");
 const activeMetaEl = document.getElementById("activeMeta");
 const authGate = document.getElementById("authGate");
 const authError = document.getElementById("authError");
+
+const isStandalone =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true;
 
 function clearSubscriptions() {
   unsubs.forEach((fn) => fn());
@@ -173,7 +180,7 @@ async function saveTask(payload, id = "") {
 
 async function removeTask(id) {
   if (!state.user || !id) return;
-  await deleteDoc(doc(db, "users", state.user.uid, "tasks", id));
+  await deleteDoc(doc(db, "users", uid, "tasks", id));
 }
 
 function renderAreas() {
@@ -318,6 +325,11 @@ async function importSelectedCourse() {
 
   try {
     const areaIdByName = new Map(state.areas.map((a) => [a.name, a.id]));
+    const existingCurriculumIds = new Set(
+      state.tasks.map((t) => t.curriculumId).filter(Boolean)
+    );
+
+    const pendingWrites = [];
 
     for (const task of prog.tasks) {
       let areaId = areaIdByName.get(task.areaName);
@@ -330,32 +342,47 @@ async function importSelectedCourse() {
         const areaRef = doc(collection(db, "users", uid, "areas"));
         areaId = areaRef.id;
         areaIdByName.set(task.areaName, areaId);
-        await setDoc(areaRef, {
-          name: areaDef.name,
-          feedPeriodDays: areaDef.feedPeriodDays,
-          feedAmount: areaDef.feedAmount,
-          createdAt: serverTimestamp()
+        pendingWrites.push({
+          ref: areaRef,
+          data: {
+            name: areaDef.name,
+            feedPeriodDays: areaDef.feedPeriodDays,
+            feedAmount: areaDef.feedAmount,
+            createdAt: serverTimestamp()
+          }
         });
       }
 
-      const exists = state.tasks.some((t) => t.curriculumId === task.id);
-      if (!exists) {
+      if (!existingCurriculumIds.has(task.id)) {
+        existingCurriculumIds.add(task.id);
         const taskRef = doc(collection(db, "users", uid, "tasks"));
-        await setDoc(taskRef, {
-          areaId,
-          curriculumId: task.id,
-          courseLevel: prog.level,
-          title: task.title,
-          isRecurring: Boolean(task.isRecurring),
-          intervalDays: task.isRecurring ? task.intervalDays : null,
-          cooldownDays: task.cooldownDays || null,
-          feedAmount: task.feedAmount,
-          progress: 0,
-          status: "active",
-          nextDueAt: task.isRecurring ? Date.now() : null,
-          createdAt: serverTimestamp()
+        pendingWrites.push({
+          ref: taskRef,
+          data: {
+            areaId,
+            curriculumId: task.id,
+            courseLevel: prog.level,
+            title: task.title,
+            isRecurring: Boolean(task.isRecurring),
+            intervalDays: task.isRecurring ? task.intervalDays : null,
+            cooldownDays: task.cooldownDays || null,
+            feedAmount: task.feedAmount,
+            progress: 0,
+            status: "active",
+            nextDueAt: task.isRecurring ? Date.now() : null,
+            createdAt: serverTimestamp()
+          }
         });
       }
+    }
+
+    const CHUNK_SIZE = 400;
+    for (let i = 0; i < pendingWrites.length; i += CHUNK_SIZE) {
+      const batch = writeBatch(db);
+      pendingWrites.slice(i, i + CHUNK_SIZE).forEach(({ ref, data }) => {
+        batch.set(ref, data);
+      });
+      await batch.commit();
     }
 
     switchView("tasks");
@@ -482,11 +509,25 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
   };
 });
 
+getRedirectResult(auth).catch((err) => {
+  if (err?.code) {
+    authError.textContent = "Google girişi başarısız: " + err.message;
+  }
+});
+
 document.getElementById("googleLoginBtn").onclick = async () => {
   authError.textContent = "";
   try {
+    if (isStandalone) {
+      await signInWithRedirect(auth, googleProvider);
+      return;
+    }
     await signInWithPopup(auth, googleProvider);
   } catch (err) {
+    if (err.code === "auth/popup-blocked") {
+      await signInWithRedirect(auth, googleProvider);
+      return;
+    }
     authError.textContent = "Google girişi başarısız: " + err.message;
   }
 };
