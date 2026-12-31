@@ -6,7 +6,6 @@
   <title>Vezaif</title>
 
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <meta name="theme-color" content="#0b0f1d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -30,31 +29,6 @@
       --btn-hover: rgba(255, 255, 255, 0.22);
       --popover-bg: rgba(15, 23, 42, 0.95);
       --shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
-    }
-
-    body[data-theme="midnight"] {
-      --bg-layer:
-        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.25), transparent 42%),
-        radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.25), transparent 45%),
-        linear-gradient(180deg, #050811 0%, #0a1224 60%, #04070e 100%);
-      --popover-bg: rgba(7, 12, 26, 0.97);
-    }
-
-    body[data-theme="frost"] {
-      --bg-layer:
-        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.22), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.2), transparent 45%),
-        linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 60%, #94a3b8 100%);
-      --overlay: linear-gradient(180deg, rgba(241, 245, 249, 0.22) 0%, rgba(203, 213, 225, 0.45) 100%);
-      --text: #0f172a;
-      --muted: rgba(15, 23, 42, 0.74);
-      --glass: rgba(255, 255, 255, 0.62);
-      --glass-border: rgba(255, 255, 255, 0.82);
-      --input-bg: rgba(255, 255, 255, 0.72);
-      --btn-bg: rgba(15, 23, 42, 0.08);
-      --btn-hover: rgba(15, 23, 42, 0.15);
-      --popover-bg: rgba(248, 250, 252, 0.97);
-      --shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -170,7 +144,6 @@
     .floor-btn { background: rgba(245, 158, 11, 0.32); border-color: rgba(251, 191, 36, 0.55); }
     .ceil-btn { background: rgba(16, 185, 129, 0.32); border-color: rgba(52, 211, 153, 0.55); }
 
-    /* Auth Kartı İyileştirmeleri */
     .auth-shell {
       max-width: 460px;
       width: 100%;
@@ -238,7 +211,6 @@
       text-underline-offset: 3px;
     }
 
-    /* Seçenekler Pop-up Menüsü */
     .menu-wrap { position: relative; }
 
     .popover {
@@ -281,7 +253,6 @@
       opacity: 0.6;
     }
 
-    /* Info Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -345,7 +316,7 @@
     .error-text { color: #f87171; font-size: 0.88rem; min-height: 1.2em; }
   </style>
 </head>
-<body data-theme="aurora">
+<body>
   <main class="app">
     <header class="hero">
       <div>
@@ -353,14 +324,9 @@
         <p id="date-label"></p>
       </div>
 
-      <!-- GİRİŞ SONRASI AÇILAN SEÇENEKLER MENÜSÜ -->
       <div id="options-menu-wrap" class="menu-wrap hidden">
         <button id="options-btn" type="button" aria-haspopup="menu" aria-expanded="false">Seçenekler ▾</button>
         <div id="options-popover" class="popover hidden" role="menu">
-          <button id="menu-theme-btn" type="button" class="popover-item" role="menuitem">
-            <span>Tema Değiştir</span>
-            <span id="theme-badge" class="badge">Aurora</span>
-          </button>
           <button id="menu-bg-btn" type="button" class="popover-item" role="menuitem">
             <span>Arka Plan Fotoğrafı</span>
             <span aria-hidden="true">🖼</span>
@@ -387,7 +353,6 @@
       </div>
     </header>
 
-    <!-- AUTH EKRANI -->
     <section id="auth-card" class="glass col auth-shell">
       <div class="auth-header">
         <div class="auth-title" id="auth-heading">Hesabına Giriş Yap</div>
@@ -418,7 +383,6 @@
       <p id="auth-status" class="error-text" role="status"></p>
     </section>
 
-    <!-- UYGULAMA EKRANI -->
     <section id="app-content" class="col hidden">
       <section class="glass col">
         <div class="row" style="justify-content: space-between;">
@@ -456,7 +420,6 @@
     </section>
   </main>
 
-  <!-- KAPSAMLI TEKNİKLER (INFO) MODALI -->
   <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
     <div class="modal-card">
       <div class="row" style="justify-content: space-between;">
@@ -528,21 +491,12 @@
 
     const MAX_DEBT = 3;
     const DAY_MS = 24 * 60 * 60 * 1000;
-    const MAX_BG_BYTES = 2 * 1024 * 1024; // 2MB yerel limit
+    const MAX_BG_BYTES = 2 * 1024 * 1024;
     const DEFAULT_BG_PHOTO = "./icons/bg.png";
-    const THEMES = [
-      { id: "aurora", label: "Aurora" },
-      { id: "midnight", label: "Gece" },
-      { id: "frost", label: "Buzlu" }
-    ];
 
     const DEFAULT_STATE = {
-      theme: "aurora",
       nextDoorNote: "",
-      areas: [
-        { id: "health", title: "Sağlık (Fitness)", floor: "5 dk hareket", ceil: "35 dk antrenman", debt: 0, lastDoneAt: null, todayStatus: null },
-        { id: "ilm", title: "İlim (Okuma)", floor: "1 pasaj / 5 dk", ceil: "1 bölüm / 25 dk", debt: 0, lastDoneAt: null, todayStatus: null }
-      ]
+      areas: []
     };
 
     const app = initializeApp(firebaseConfig);
@@ -559,9 +513,6 @@
     document.getElementById("date-label").textContent =
       new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
 
-    // Tema + Varsayılan / Özel Arka Plan Fotoğrafı
-    const themeBadge = document.getElementById("theme-badge");
-    const themeMeta = document.querySelector('meta[name="theme-color"]');
     const bgFileInput = document.getElementById("bg-file-input");
     const menuBgBtn = document.getElementById("menu-bg-btn");
     const menuBgResetBtn = document.getElementById("menu-bg-reset-btn");
@@ -586,20 +537,7 @@
       probe.src = target;
     }
 
-    function applyTheme(themeId) {
-      const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
-      state.theme = found.id;
-      document.body.dataset.theme = found.id;
-      themeBadge.textContent = found.label;
-      if (themeMeta) {
-        themeMeta.setAttribute("content", found.id === "frost" ? "#cbd5e1" : "#0b0f1d");
-      }
-      localStorage.setItem("vezaif_theme", found.id);
-      const savedBg = localStorage.getItem("vezaif_bg_photo");
-      applyBackgroundPhoto(savedBg);
-    }
-
-    applyTheme(localStorage.getItem("vezaif_theme") || "aurora");
+    applyBackgroundPhoto(localStorage.getItem("vezaif_bg_photo"));
 
     menuBgBtn.addEventListener("click", () => {
       closePopover();
@@ -634,11 +572,9 @@
       applyBackgroundPhoto(null);
     });
 
-    // Seçenekler Pop-up Menüsü
     const optionsMenuWrap = document.getElementById("options-menu-wrap");
     const optionsBtn = document.getElementById("options-btn");
     const optionsPopover = document.getElementById("options-popover");
-    const menuThemeBtn = document.getElementById("menu-theme-btn");
     const menuInfoBtn = document.getElementById("menu-info-btn");
     const menuInstallBtn = document.getElementById("menu-install-btn");
     const menuLogoutBtn = document.getElementById("menu-logout-btn");
@@ -659,14 +595,6 @@
       if (!e.target.closest(".menu-wrap")) closePopover();
     });
 
-    menuThemeBtn.addEventListener("click", async () => {
-      const idx = THEMES.findIndex((t) => t.id === state.theme);
-      const nextTheme = THEMES[(idx + 1) % THEMES.length].id;
-      applyTheme(nextTheme);
-      await saveState();
-    });
-
-    // Info Modal
     const infoModal = document.getElementById("info-modal");
     menuInfoBtn.addEventListener("click", () => {
       closePopover();
@@ -677,7 +605,6 @@
       if (e.target === infoModal) infoModal.classList.add("hidden");
     });
 
-    // PWA Kurulum
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -698,7 +625,6 @@
       });
     }
 
-    // Auth UI
     const authCard = document.getElementById("auth-card");
     const appContent = document.getElementById("app-content");
     const authHeading = document.getElementById("auth-heading");
@@ -721,7 +647,7 @@
       tabRegister.classList.toggle("active", isRegister);
       authHeading.textContent = isRegister ? "Yeni Hesap Oluştur" : "Hesabına Giriş Yap";
       authSubtitle.textContent = isRegister
-        ? "Varsayılan Taban–Tavan alanlarınla hemen başla."
+        ? "Kendi Taban–Tavan alanlarını ekleyerek hemen başla."
         : "Taban–Tavan alanların, borçların ve notların bulutta senkronlanır.";
       nameInput.classList.toggle("hidden", !isRegister);
       passwordConfirmInput.classList.toggle("hidden", !isRegister);
@@ -771,15 +697,13 @@
     async function ensureUserProfileDoc(user, displayName = "") {
       const userRef = doc(db, "users", user.uid);
       const snap = await getDoc(userRef);
-      const chosenTheme = localStorage.getItem("vezaif_theme") || "aurora";
 
       if (!snap.exists()) {
         const initialState = {
           email: user.email || "",
           displayName: displayName || user.displayName || "",
-          theme: chosenTheme,
           nextDoorNote: "",
-          areas: structuredClone(DEFAULT_STATE.areas),
+          areas: [],
           createdAt: Date.now()
         };
         await setDoc(userRef, initialState);
@@ -788,9 +712,8 @@
 
       const data = snap.data();
       return {
-        theme: data.theme || chosenTheme,
         nextDoorNote: data.nextDoorNote || "",
-        areas: applyDebtAccrual(Array.isArray(data.areas) ? data.areas : DEFAULT_STATE.areas)
+        areas: applyDebtAccrual(Array.isArray(data.areas) ? data.areas : [])
       };
     }
 
@@ -907,7 +830,6 @@
       appContent.classList.remove("hidden");
 
       state = await ensureUserProfileDoc(user);
-      applyTheme(state.theme);
       renderAreas();
     });
 
@@ -915,6 +837,14 @@
     function renderAreas() {
       document.getElementById("next-door-note").value = state.nextDoorNote || "";
       areasList.innerHTML = "";
+
+      if (!state.areas.length) {
+        const empty = document.createElement("div");
+        empty.className = "glass muted";
+        empty.textContent = "Henüz alan yok. Yukarıdaki formdan ilk Taban–Tavan alanını ekleyebilirsin.";
+        areasList.appendChild(empty);
+        return;
+      }
 
       for (const area of state.areas) {
         const card = document.createElement("div");
