@@ -3,186 +3,1040 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Terak</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png" />
-  <meta name="theme-color" content="#111827" />
+  <title>Vezaif</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0f1d" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <link rel="apple-touch-icon" href="images/icon-192.png" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vezaif" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+  <style>
+    :root {
+      --bg-layer:
+        radial-gradient(circle at 18% 15%, rgba(99, 102, 241, 0.35), transparent 45%),
+        radial-gradient(circle at 82% 20%, rgba(16, 185, 129, 0.22), transparent 45%),
+        linear-gradient(180deg, #0b0f1d 0%, #111830 55%, #090d18 100%);
+      --overlay: linear-gradient(180deg, rgba(9, 13, 24, 0.42) 0%, rgba(9, 13, 24, 0.68) 100%);
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, 0.74);
+      --glass: rgba(255, 255, 255, 0.09);
+      --glass-border: rgba(255, 255, 255, 0.24);
+      --input-bg: rgba(255, 255, 255, 0.08);
+      --btn-bg: rgba(255, 255, 255, 0.14);
+      --btn-hover: rgba(255, 255, 255, 0.22);
+      --popover-bg: rgba(15, 23, 42, 0.95);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    }
+
+    body[data-theme="midnight"] {
+      --bg-layer:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.25), transparent 42%),
+        radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.25), transparent 45%),
+        linear-gradient(180deg, #050811 0%, #0a1224 60%, #04070e 100%);
+      --popover-bg: rgba(7, 12, 26, 0.97);
+    }
+
+    body[data-theme="frost"] {
+      --bg-layer:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.2), transparent 45%),
+        linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 60%, #94a3b8 100%);
+      --overlay: linear-gradient(180deg, rgba(241, 245, 249, 0.22) 0%, rgba(203, 213, 225, 0.45) 100%);
+      --text: #0f172a;
+      --muted: rgba(15, 23, 42, 0.74);
+      --glass: rgba(255, 255, 255, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.82);
+      --input-bg: rgba(255, 255, 255, 0.72);
+      --btn-bg: rgba(15, 23, 42, 0.08);
+      --btn-hover: rgba(15, 23, 42, 0.15);
+      --popover-bg: rgba(248, 250, 252, 0.97);
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background-color: #0b0f1d;
+      background-image: var(--bg-layer);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(32px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+      display: flex;
+      justify-content: center;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      padding: 8px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 6vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero p { color: var(--muted); font-size: 0.92rem; }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 12px; }
+
+    input, button {
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      font: inherit;
+      color: var(--text);
+    }
+
+    input {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px 14px;
+      background: var(--input-bg);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: rgba(165, 180, 252, 0.85);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    button {
+      padding: 10px 14px;
+      background: var(--btn-bg);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) { background: var(--btn-hover); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .primary {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.82), rgba(79, 70, 229, 0.82));
+      color: #fff;
+      border-color: rgba(199, 210, 254, 0.55);
+      font-weight: 600;
+    }
+
+    .floor-btn { background: rgba(245, 158, 11, 0.32); border-color: rgba(251, 191, 36, 0.55); }
+    .ceil-btn { background: rgba(16, 185, 129, 0.32); border-color: rgba(52, 211, 153, 0.55); }
+
+    /* Auth Kartı İyileştirmeleri */
+    .auth-shell {
+      max-width: 460px;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 26px;
+      gap: 18px;
+    }
+
+    .auth-header { display: flex; flex-direction: column; gap: 4px; }
+    .auth-title { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.015em; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .segmented button.active {
+      background: var(--btn-hover);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--glass-border);
+      opacity: 0.65;
+    }
+
+    .auth-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Seçenekler Pop-up Menüsü */
+    .menu-wrap { position: relative; }
+
+    .popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 268px;
+      background: var(--popover-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 40;
+    }
+
+    .popover-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: transparent;
+      border-color: transparent;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 11px;
+    }
+
+    .popover-item:hover:not(:disabled) { background: var(--btn-hover); }
+
+    .popover-sep {
+      height: 1px;
+      background: var(--glass-border);
+      margin: 4px 6px;
+      opacity: 0.6;
+    }
+
+    /* Info Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(7px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 600px;
+      max-height: 84dvh;
+      overflow-y: auto;
+      background: var(--popover-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .info-section:first-of-type { border-top: none; padding-top: 0; }
+    .info-section h3 { font-size: 0.98rem; font-weight: 700; }
+
+    .modal-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 0.91rem;
+      line-height: 1.5;
+    }
+
+    .timer-readout { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: var(--btn-bg);
+    }
+    .debt { background: rgba(239, 68, 68, 0.28); border: 1px solid rgba(248, 113, 113, 0.45); }
+    .hidden { display: none !important; }
+    .error-text { color: #f87171; font-size: 0.88rem; min-height: 1.2em; }
+  </style>
 </head>
-<body>
-  <div class="bg-overlay"></div>
+<body data-theme="aurora">
+  <main class="app">
+    <header class="hero">
+      <div>
+        <h1>Vezaif</h1>
+        <p id="date-label"></p>
+      </div>
 
-  <!-- Oturum Kapısı -->
-  <div class="auth-gate" id="authGate">
-    <div class="auth-card glass">
-      <h1 class="brand">Terak</h1>
-      <p class="subtitle">Verilerini muhafaza etmek için giriş yap.</p>
-
-      <form id="emailAuthForm">
-        <label>
-          E-posta
-          <input type="email" id="authEmail" required placeholder="ornek@posta.com" />
-        </label>
-        <label>
-          Şifre
-          <input type="password" id="authPassword" required placeholder="••••••••" />
-        </label>
-        <div class="auth-actions">
-          <button type="submit" class="primary-btn">Giriş Yap</button>
-          <button type="button" class="secondary-btn" id="registerBtn">Kayıt Ol</button>
+      <!-- GİRİŞ SONRASI AÇILAN SEÇENEKLER MENÜSÜ -->
+      <div id="options-menu-wrap" class="menu-wrap hidden">
+        <button id="options-btn" type="button" aria-haspopup="menu" aria-expanded="false">Seçenekler ▾</button>
+        <div id="options-popover" class="popover hidden" role="menu">
+          <button id="menu-theme-btn" type="button" class="popover-item" role="menuitem">
+            <span>Tema Değiştir</span>
+            <span id="theme-badge" class="badge">Aurora</span>
+          </button>
+          <button id="menu-bg-btn" type="button" class="popover-item" role="menuitem">
+            <span>Arka Plan Fotoğrafı</span>
+            <span aria-hidden="true">🖼</span>
+          </button>
+          <button id="menu-bg-reset-btn" type="button" class="popover-item hidden" role="menuitem">
+            <span>Fotoğrafı Kaldır</span>
+            <span aria-hidden="true">↺</span>
+          </button>
+          <button id="menu-info-btn" type="button" class="popover-item" role="menuitem">
+            <span>Teknikler (Info)</span>
+            <span aria-hidden="true">ⓘ</span>
+          </button>
+          <button id="menu-install-btn" type="button" class="popover-item hidden" role="menuitem">
+            <span>Uygulamayı Kur</span>
+            <span aria-hidden="true">↓</span>
+          </button>
+          <div class="popover-sep"></div>
+          <button id="menu-logout-btn" type="button" class="popover-item" role="menuitem">
+            <span>Çıkış Yap</span>
+            <span aria-hidden="true">↪</span>
+          </button>
         </div>
+        <input id="bg-file-input" type="file" accept="image/*" class="hidden" />
+      </div>
+    </header>
+
+    <!-- AUTH EKRANI -->
+    <section id="auth-card" class="glass col auth-shell">
+      <div class="auth-header">
+        <div class="auth-title" id="auth-heading">Hesabına Giriş Yap</div>
+        <p class="muted" id="auth-subtitle">Taban–Tavan alanların, borçların ve notların bulutta senkronlanır.</p>
+      </div>
+
+      <div class="segmented" role="tablist">
+        <button id="tab-login" type="button" class="active" role="tab">Giriş Yap</button>
+        <button id="tab-register" type="button" role="tab">Hesap Oluştur</button>
+      </div>
+
+      <form id="email-auth-form" class="col" novalidate>
+        <input id="auth-name" type="text" autocomplete="name" placeholder="Ad Soyad (isteğe bağlı)" class="hidden" />
+        <input id="auth-email" type="email" autocomplete="email" placeholder="E-posta adresi" required />
+        <input id="auth-password" type="password" autocomplete="current-password" placeholder="Şifre (en az 6 karakter)" minlength="6" required />
+        <input id="auth-password-confirm" type="password" autocomplete="new-password" placeholder="Şifre tekrar" minlength="6" class="hidden" />
+
+        <div class="auth-meta-row">
+          <button id="reset-password-btn" type="button" class="link-btn">Şifremi unuttum</button>
+        </div>
+
+        <button id="email-submit-btn" type="submit" class="primary">Giriş Yap</button>
       </form>
 
-      <button type="button" class="google-btn" id="googleLoginBtn">
-        Google ile Devam Et
-      </button>
-      <p class="auth-error" id="authError"></p>
-    </div>
-  </div>
+      <div class="divider">veya</div>
 
-  <div class="app-shell">
-    <!-- Sol Panel -->
-    <aside class="sidebar glass" id="sidebar">
-      <div class="sidebar-header">
-        <h1 class="brand">Terak</h1>
-        <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="Menüyü kapat">×</button>
-      </div>
+      <button id="google-login-btn" type="button">Google ile Devam Et</button>
+      <p id="auth-status" class="error-text" role="status"></p>
+    </section>
 
-      <div class="status-counter" id="statusCounter"></div>
-
-      <nav class="main-nav">
-        <button class="nav-btn active" data-view="tasks">Vazifeler</button>
-        <button class="nav-btn" data-view="rules">Medrese Programları</button>
-      </nav>
-
-      <div class="areas-section">
-        <div class="section-head">
-          <span>Alanlar</span>
-          <button class="icon-btn" id="openAreaModalBtn" title="Yeni Alan Ekle">+</button>
-        </div>
-        <ul class="area-list" id="areaList"></ul>
-      </div>
-
-      <div class="sidebar-footer">
-        <button type="button" class="logout-btn" id="logoutBtn">⎋ Çıkış Yap</button>
-      </div>
-    </aside>
-
-    <!-- Ana İçerik -->
-    <main class="main-content">
-      <header class="topbar glass">
-        <button class="icon-btn mobile-menu" id="openSidebarBtn" aria-label="Menüyü aç">☰</button>
-        <div class="topbar-title">
-          <h2 id="activeTitle">Alan Seçiniz</h2>
-          <p class="subtitle" id="activeMeta"></p>
-        </div>
-        <div class="topbar-actions">
-          <button class="primary-btn" id="openTaskModalBtn">Vazife Ekle</button>
-        </div>
-      </header>
-
-      <section class="view active" id="view-tasks">
-        <div class="timeline" id="timeline"></div>
-      </section>
-
-      <section class="view" id="view-rules">
-        <div class="rules-header glass">
+    <!-- UYGULAMA EKRANI -->
+    <section id="app-content" class="col hidden">
+      <section class="glass col">
+        <div class="row" style="justify-content: space-between;">
           <div>
-            <h3>Kur Programları</h3>
-            <p class="subtitle">"İlmi Çin’de de olsa talep edin, çünkü ilim talep etmek her müslümana farzdır."</p>
+            <div class="muted" id="timer-mode-label">5 dk Başlangıç</div>
+            <div class="timer-readout" id="timer-display">05:00</div>
           </div>
-          <div class="rules-header-actions">
-            <button type="button" class="icon-btn" id="openGuidelinesBtn" title="Yönerge & Düsturlar" aria-label="Yönerge">ℹ️</button>
-            <button type="button" class="primary-btn" id="importSelectedCourseBtn">Kuru Yükle</button>
+          <div class="row">
+            <button data-sec="300" data-label="5 dk Başlangıç">5 dk</button>
+            <button data-sec="900" data-label="15 dk Odak">15 dk</button>
+            <button data-sec="600" data-label="10 dk İzin">10 dk İzin</button>
           </div>
         </div>
-
-        <div class="course-tabs" id="courseTabs"></div>
-        <div class="rules-list" id="rulesList"></div>
+        <div class="row">
+          <button id="timer-toggle" class="primary">Başlat</button>
+          <button id="timer-reset">Sıfırla</button>
+        </div>
       </section>
-    </main>
-  </div>
 
-  <!-- Yönerge Modalı -->
-  <div class="modal-backdrop" id="guidelinesModal">
-    <div class="modal glass modal-wide">
-      <div class="modal-header">
-        <h3>Yönerge & Düsturlar</h3>
-        <button class="icon-btn" data-close="guidelinesModal">×</button>
-      </div>
-      <div class="guidelines-body" id="guidelinesBody"></div>
-    </div>
-  </div>
+      <section class="glass">
+        <form id="add-area-form" class="row">
+          <input id="area-title" type="text" placeholder="Yeni alan (ör. İlim Okuma)" required />
+          <input id="area-floor" type="text" placeholder="Taban (ör. 5 dk / 1 pasaj)" required />
+          <input id="area-ceil" type="text" placeholder="Tavan (ör. 30 dk / 1 bölüm)" required />
+          <button type="submit" class="primary">Ekle</button>
+        </form>
+      </section>
 
-  <!-- Vazife CRUD Modalı -->
-  <div class="modal-backdrop" id="taskModal">
-    <div class="modal glass">
-      <div class="modal-header">
-        <h3 id="taskModalTitle">Vazife Ekle</h3>
-        <button class="icon-btn" data-close="taskModal">×</button>
-      </div>
-      <form id="taskForm">
-        <input type="hidden" id="taskId" />
-        <label>
-          Vazife Adı
-          <input type="text" id="taskTitle" required placeholder="Örn: 20 sayfa okuma" />
-        </label>
-        <label>
-          Tekrar Durumu
-          <select id="taskRecurring">
-            <option value="false">Tekrarsız</option>
-            <option value="true">Tekrarlı</option>
-          </select>
-        </label>
-        <label>
-          Besleme Miktarı (BM)
-          <input type="number" id="taskFeedAmount" min="0" step="any" value="3" required />
-        </label>
-        <label id="intervalWrapper" class="hidden">
-          Kaç gün aralıkla tekrarlansın?
-          <input type="number" id="taskInterval" min="1" value="30" />
-        </label>
-        <button type="button" class="secondary-btn" id="completeTaskBtn">✓ Tamamlandı Olarak İşaretle</button>
-        <div class="modal-actions">
-          <button type="submit" class="primary-btn">Kaydet</button>
+      <section id="areas-list" class="col"></section>
+
+      <section class="glass col">
+        <label for="next-door-note" class="muted">Yarınki Tek Kapı Notu</label>
+        <input id="next-door-note" type="text" placeholder="Yarın ilk dokunacağın yer..." />
+      </section>
+    </section>
+  </main>
+
+  <!-- KAPSAMLI TEKNİKLER (INFO) MODALI -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="modal-card">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h2 id="info-title">Vezaif Teknik Rehberi</h2>
+          <p class="muted">İradeyi zorlamak yerine sürtünmeyi azaltan davranışsal sistem</p>
         </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Alan CRUD Modalı -->
-  <div class="modal-backdrop" id="areaModal">
-    <div class="modal glass">
-      <div class="modal-header">
-        <h3 id="areaModalTitle">Yeni Alan</h3>
-        <button class="icon-btn" data-close="areaModal">×</button>
+        <button id="close-info-btn" type="button">Kapat</button>
       </div>
-      <form id="areaForm">
-        <input type="hidden" id="areaId" />
-        <label>
-          Alan Adı
-          <input type="text" id="areaName" required placeholder="Örn: Kur'ân-ı Kerim" />
-        </label>
-        <label>
-          Besleme Süresi (Gün)
-          <input type="number" id="areaFeedPeriod" min="1" value="7" required />
-        </label>
-        <label>
-          Tecrübe Bedeli
-          <input type="number" id="areaFeedAmount" min="0" value="3" required />
-        </label>
-        <div class="modal-actions">
-          <button type="button" class="danger-btn hidden" id="deleteAreaBtn">Sil</button>
-          <button type="submit" class="primary-btn">Kaydet</button>
-        </div>
-      </form>
+
+      <div class="info-section">
+        <h3>1. Sürtünme Yönetimi ve Başlangıç</h3>
+        <ul class="modal-list">
+          <li><strong>5 Dakikalık Çirkin Taslak:</strong> Tamamlamaya değil, ilk tuğlayı koymaya odaklan. Süre dolduğunda bırakma izni vererek başlangıç frenini çözersin.</li>
+          <li><strong>Ertelemeli İzin (15+10 Döngüsü):</strong> "Gereksiz" şeyleri tamamen yasaklamak cazibeyi artırır; önce odak süresini tamamlayıp ödülü sonraya almak döngüyü tersine çevirir.</li>
+          <li><strong>Çevre ve Karar Yorgunluğu:</strong> Aynı pencerede oyalanma ve üretim tutmamak; kapanışta tek bir açık kapı bırakmak ertesi günkü ilk kararı ortadan kaldırır.</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <h3>2. Taban–Tavan ve Zincirleme</h3>
+        <ul class="modal-list">
+          <li><strong>Taban ve Tavan Ayrımı:</strong> İsteksiz günlerde sıfıra düşmemek için <em>Taban</em> (ör. 5 dk hareket / 1 pasaj) belirlenir; enerjin yerindeyse <em>Tavan</em> ile ilerlenir.</li>
+          <li><strong>Tek Tetikleyici / Zincirleme:</strong> Fitness ve okumayı aynı anda ağır bir rutin yapmak yerine birini bitirip diğerine bağlayarak "bugün sıfır değilim" eşiğini aşarsın.</li>
+          <li><strong>Kanıt Odaklı Kayıt:</strong> Karmaşık puan tabloları yerine "bugün yapıldı / taban işlendi" kaydı sürtünmeyi düşük tutar.</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <h3>3. Yaptırım ve Biriken Taban Borcu</h3>
+        <ul class="modal-list">
+          <li><strong>48 Saatlik Nefes Payı:</strong> İlk aksamada zinciri kırıp "zaten bozuldu" hissini tetiklemek yerine 48 saatlik telafi penceresi tanınır.</li>
+          <li><strong>Biriken Taban Borcu (Maks. 3):</strong> 48 saat dolduğunda <strong>+1 taban borç</strong> işlenir; üst sınır 3 tabanla tutularak devasa yükün erteleme üretmesi engellenir.</li>
+          <li><strong>Tavan ile Borç Silme:</strong> <strong>Taban Yap</strong> o günün eşiğini kapatır; <strong>Tavan Yap</strong> hem o günü kapatır hem geçmişten <strong>-1 borç</strong> düşer.</li>
+        </ul>
+      </div>
     </div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCiC9OL32uVZgDGoWFV98ny0tR5YS1X0SA",
+      authDomain: "webapp-vezaif.firebaseapp.com",
+      projectId: "webapp-vezaif",
+      appId: "1:193300165429:web:0c60f9b65139617535127c",
+    };
+
+    const MAX_DEBT = 3;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const MAX_BG_BYTES = 2 * 1024 * 1024; // 2MB yerel limit
+    const DEFAULT_BG_PHOTO = "./icons/bg.png";
+    const THEMES = [
+      { id: "aurora", label: "Aurora" },
+      { id: "midnight", label: "Gece" },
+      { id: "frost", label: "Buzlu" }
+    ];
+
+    const DEFAULT_STATE = {
+      theme: "aurora",
+      nextDoorNote: "",
+      areas: [
+        { id: "health", title: "Sağlık (Fitness)", floor: "5 dk hareket", ceil: "35 dk antrenman", debt: 0, lastDoneAt: null, todayStatus: null },
+        { id: "ilm", title: "İlim (Okuma)", floor: "1 pasaj / 5 dk", ceil: "1 bölüm / 25 dk", debt: 0, lastDoneAt: null, todayStatus: null }
+      ]
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let state = structuredClone(DEFAULT_STATE);
+    let authMode = "login";
+    let isSubmittingAuth = false;
+    let deferredPrompt = null;
+
+    document.getElementById("date-label").textContent =
+      new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
+
+    // Tema + Varsayılan / Özel Arka Plan Fotoğrafı
+    const themeBadge = document.getElementById("theme-badge");
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const bgFileInput = document.getElementById("bg-file-input");
+    const menuBgBtn = document.getElementById("menu-bg-btn");
+    const menuBgResetBtn = document.getElementById("menu-bg-reset-btn");
+
+    function applyBackgroundPhoto(photoSrc) {
+      const hasCustomPhoto = Boolean(photoSrc);
+      const target = photoSrc || DEFAULT_BG_PHOTO;
+      menuBgResetBtn.classList.toggle("hidden", !hasCustomPhoto);
+
+      if (!target) {
+        document.body.style.backgroundImage = "var(--bg-layer)";
+        return;
+      }
+
+      const probe = new Image();
+      probe.onload = () => {
+        document.body.style.backgroundImage = `url("${target}")`;
+      };
+      probe.onerror = () => {
+        document.body.style.backgroundImage = "var(--bg-layer)";
+      };
+      probe.src = target;
+    }
+
+    function applyTheme(themeId) {
+      const found = THEMES.find((t) => t.id === themeId) || THEMES[0];
+      state.theme = found.id;
+      document.body.dataset.theme = found.id;
+      themeBadge.textContent = found.label;
+      if (themeMeta) {
+        themeMeta.setAttribute("content", found.id === "frost" ? "#cbd5e1" : "#0b0f1d");
+      }
+      localStorage.setItem("vezaif_theme", found.id);
+      const savedBg = localStorage.getItem("vezaif_bg_photo");
+      applyBackgroundPhoto(savedBg);
+    }
+
+    applyTheme(localStorage.getItem("vezaif_theme") || "aurora");
+
+    menuBgBtn.addEventListener("click", () => {
+      closePopover();
+      bgFileInput.click();
+    });
+
+    bgFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > MAX_BG_BYTES) {
+        alert("Lütfen 2 MB'den küçük bir görsel seçin.");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== "string") return;
+        try {
+          localStorage.setItem("vezaif_bg_photo", reader.result);
+          applyBackgroundPhoto(reader.result);
+        } catch {
+          alert("Görsel tarayıcı kotasına sığmadı; daha küçük bir dosya deneyin.");
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    menuBgResetBtn.addEventListener("click", () => {
+      closePopover();
+      localStorage.removeItem("vezaif_bg_photo");
+      applyBackgroundPhoto(null);
+    });
+
+    // Seçenekler Pop-up Menüsü
+    const optionsMenuWrap = document.getElementById("options-menu-wrap");
+    const optionsBtn = document.getElementById("options-btn");
+    const optionsPopover = document.getElementById("options-popover");
+    const menuThemeBtn = document.getElementById("menu-theme-btn");
+    const menuInfoBtn = document.getElementById("menu-info-btn");
+    const menuInstallBtn = document.getElementById("menu-install-btn");
+    const menuLogoutBtn = document.getElementById("menu-logout-btn");
+
+    function closePopover() {
+      optionsPopover.classList.add("hidden");
+      optionsBtn.setAttribute("aria-expanded", "false");
+    }
+
+    optionsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = optionsPopover.classList.contains("hidden");
+      optionsPopover.classList.toggle("hidden", !willOpen);
+      optionsBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".menu-wrap")) closePopover();
+    });
+
+    menuThemeBtn.addEventListener("click", async () => {
+      const idx = THEMES.findIndex((t) => t.id === state.theme);
+      const nextTheme = THEMES[(idx + 1) % THEMES.length].id;
+      applyTheme(nextTheme);
+      await saveState();
+    });
+
+    // Info Modal
+    const infoModal = document.getElementById("info-modal");
+    menuInfoBtn.addEventListener("click", () => {
+      closePopover();
+      infoModal.classList.remove("hidden");
+    });
+    document.getElementById("close-info-btn").addEventListener("click", () => infoModal.classList.add("hidden"));
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) infoModal.classList.add("hidden");
+    });
+
+    // PWA Kurulum
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      menuInstallBtn.classList.remove("hidden");
+    });
+    menuInstallBtn.addEventListener("click", async () => {
+      closePopover();
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      menuInstallBtn.classList.add("hidden");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Auth UI
+    const authCard = document.getElementById("auth-card");
+    const appContent = document.getElementById("app-content");
+    const authHeading = document.getElementById("auth-heading");
+    const authSubtitle = document.getElementById("auth-subtitle");
+    const authStatus = document.getElementById("auth-status");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const emailForm = document.getElementById("email-auth-form");
+    const nameInput = document.getElementById("auth-name");
+    const emailInput = document.getElementById("auth-email");
+    const passwordInput = document.getElementById("auth-password");
+    const passwordConfirmInput = document.getElementById("auth-password-confirm");
+    const emailSubmitBtn = document.getElementById("email-submit-btn");
+    const resetPasswordBtn = document.getElementById("reset-password-btn");
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isRegister = mode === "register";
+      tabLogin.classList.toggle("active", !isRegister);
+      tabRegister.classList.toggle("active", isRegister);
+      authHeading.textContent = isRegister ? "Yeni Hesap Oluştur" : "Hesabına Giriş Yap";
+      authSubtitle.textContent = isRegister
+        ? "Varsayılan Taban–Tavan alanlarınla hemen başla."
+        : "Taban–Tavan alanların, borçların ve notların bulutta senkronlanır.";
+      nameInput.classList.toggle("hidden", !isRegister);
+      passwordConfirmInput.classList.toggle("hidden", !isRegister);
+      passwordConfirmInput.required = isRegister;
+      resetPasswordBtn.classList.toggle("hidden", isRegister);
+      passwordInput.autocomplete = isRegister ? "new-password" : "current-password";
+      emailSubmitBtn.textContent = isRegister ? "Kayıt Ol" : "Giriş Yap";
+      authStatus.style.color = "#f87171";
+      authStatus.textContent = "";
+    }
+
+    tabLogin.addEventListener("click", () => setAuthMode("login"));
+    tabRegister.addEventListener("click", () => setAuthMode("register"));
+    setAuthMode("login");
+
+    function mapAuthError(code) {
+      const map = {
+        "auth/invalid-credential": "E-posta veya şifre hatalı.",
+        "auth/email-already-in-use": "Bu e-posta ile zaten bir hesap var. Giriş yapmayı deneyin.",
+        "auth/weak-password": "Şifre en az 6 karakter olmalı.",
+        "auth/invalid-email": "Geçerli bir e-posta adresi girin.",
+        "auth/operation-not-allowed": "E-posta/Şifre girişi Firebase Console'da aktif değil.",
+        "auth/too-many-requests": "Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.",
+        "auth/network-request-failed": "Ağ bağlantısı kurulamadı. İnternetinizi kontrol edin.",
+        "auth/popup-blocked": "Açılır pencere engellendi; yönlendirme deneniyor."
+      };
+      return map[code] || "Kimlik doğrulama işlemi tamamlanamadı.";
+    }
+
+    function applyDebtAccrual(areas) {
+      const now = Date.now();
+      return areas.map((area) => {
+        if (!area.lastDoneAt) return area;
+        const elapsed = now - area.lastDoneAt;
+        if (elapsed > 2 * DAY_MS) {
+          const extraDays = Math.floor((elapsed - 2 * DAY_MS) / DAY_MS) + 1;
+          return {
+            ...area,
+            debt: Math.min(MAX_DEBT, (area.debt || 0) + extraDays),
+            lastDoneAt: now - 2 * DAY_MS
+          };
+        }
+        return area;
+      });
+    }
+
+    async function ensureUserProfileDoc(user, displayName = "") {
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+      const chosenTheme = localStorage.getItem("vezaif_theme") || "aurora";
+
+      if (!snap.exists()) {
+        const initialState = {
+          email: user.email || "",
+          displayName: displayName || user.displayName || "",
+          theme: chosenTheme,
+          nextDoorNote: "",
+          areas: structuredClone(DEFAULT_STATE.areas),
+          createdAt: Date.now()
+        };
+        await setDoc(userRef, initialState);
+        return initialState;
+      }
+
+      const data = snap.data();
+      return {
+        theme: data.theme || chosenTheme,
+        nextDoorNote: data.nextDoorNote || "",
+        areas: applyDebtAccrual(Array.isArray(data.areas) ? data.areas : DEFAULT_STATE.areas)
+      };
+    }
+
+    emailForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmittingAuth) return;
+
+      const displayName = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const passwordConfirm = passwordConfirmInput.value;
+
+      authStatus.style.color = "#f87171";
+      if (!email || !password) {
+        authStatus.textContent = "E-posta ve şifre zorunludur.";
+        return;
+      }
+      if (password.length < 6) {
+        authStatus.textContent = "Şifre en az 6 karakter olmalı.";
+        return;
+      }
+      if (authMode === "register" && password !== passwordConfirm) {
+        authStatus.textContent = "Şifreler eşleşmiyor.";
+        return;
+      }
+
+      isSubmittingAuth = true;
+      emailSubmitBtn.disabled = true;
+      emailSubmitBtn.textContent = authMode === "login" ? "Giriş yapılıyor..." : "Kaydediliyor...";
+      authStatus.textContent = "";
+
+      try {
+        if (authMode === "login") {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (displayName) await updateProfile(cred.user, { displayName });
+          await ensureUserProfileDoc(cred.user, displayName);
+          sendEmailVerification(cred.user).catch(() => {});
+          passwordConfirmInput.value = "";
+        }
+      } catch (err) {
+        authStatus.textContent = mapAuthError(err.code);
+      } finally {
+        isSubmittingAuth = false;
+        emailSubmitBtn.disabled = false;
+        emailSubmitBtn.textContent = authMode === "login" ? "Giriş Yap" : "Kayıt Ol";
+      }
+    });
+
+    resetPasswordBtn.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      if (!email) {
+        authStatus.style.color = "#f87171";
+        authStatus.textContent = "Önce e-posta adresini yazın.";
+        return;
+      }
+      resetPasswordBtn.disabled = true;
+      try {
+        await sendPasswordResetEmail(auth, email);
+        authStatus.style.color = "#6ee7b7";
+        authStatus.textContent = "Şifre sıfırlama bağlantısı gönderildi.";
+      } catch (err) {
+        authStatus.style.color = "#f87171";
+        authStatus.textContent = mapAuthError(err.code);
+      } finally {
+        resetPasswordBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("google-login-btn").addEventListener("click", async () => {
+      authStatus.style.color = "#f87171";
+      authStatus.textContent = "Google girişi açılıyor...";
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+      try {
+        if (isStandalone) await signInWithRedirect(auth, googleProvider);
+        else await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, googleProvider);
+        } else {
+          authStatus.textContent = mapAuthError(err.code);
+        }
+      }
+    });
+
+    menuLogoutBtn.addEventListener("click", async () => {
+      closePopover();
+      await signOut(auth);
+    });
+
+    getRedirectResult(auth).catch((err) => {
+      if (err?.code) authStatus.textContent = mapAuthError(err.code);
+    });
+
+    async function saveState() {
+      if (!currentUser) return;
+      await setDoc(doc(db, "users", currentUser.uid), state, { merge: true });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      closePopover();
+
+      if (!user) {
+        optionsMenuWrap.classList.add("hidden");
+        authCard.classList.remove("hidden");
+        appContent.classList.add("hidden");
+        return;
+      }
+
+      optionsMenuWrap.classList.remove("hidden");
+      authCard.classList.add("hidden");
+      appContent.classList.remove("hidden");
+
+      state = await ensureUserProfileDoc(user);
+      applyTheme(state.theme);
+      renderAreas();
+    });
+
+    const areasList = document.getElementById("areas-list");
+    function renderAreas() {
+      document.getElementById("next-door-note").value = state.nextDoorNote || "";
+      areasList.innerHTML = "";
+
+      for (const area of state.areas) {
+        const card = document.createElement("div");
+        card.className = "glass col";
+        const debtBadge = area.debt > 0
+          ? `<span class="badge debt">Borç: ${area.debt}/${MAX_DEBT} Taban</span>`
+          : `<span class="badge">Borç yok</span>`;
+        const statusBadge = area.todayStatus ? `<span class="badge">Bugün: ${area.todayStatus}</span>` : "";
+
+        card.innerHTML = `
+          <div class="row" style="justify-content: space-between;">
+            <strong>${area.title}</strong>
+            <div class="row">${debtBadge}${statusBadge}</div>
+          </div>
+          <div class="muted">Taban: ${area.floor} · Tavan: ${area.ceil}</div>
+          <div class="row">
+            <button class="floor-btn" data-act="floor" data-id="${area.id}">Taban Yap</button>
+            <button class="ceil-btn" data-act="ceil" data-id="${area.id}">Tavan Yap (-1 Borç)</button>
+            <button data-act="del" data-id="${area.id}">Sil</button>
+          </div>
+        `;
+        areasList.appendChild(card);
+      }
+    }
+
+    areasList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      const idx = state.areas.findIndex((a) => a.id === id);
+      if (idx === -1) return;
+
+      if (act === "del") state.areas.splice(idx, 1);
+      else if (act === "floor") {
+        state.areas[idx].todayStatus = "Taban";
+        state.areas[idx].lastDoneAt = Date.now();
+      } else if (act === "ceil") {
+        state.areas[idx].todayStatus = "Tavan";
+        state.areas[idx].debt = Math.max(0, (state.areas[idx].debt || 0) - 1);
+        state.areas[idx].lastDoneAt = Date.now();
+      }
+
+      renderAreas();
+      await saveState();
+    });
+
+    document.getElementById("add-area-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("area-title").value.trim();
+      const floor = document.getElementById("area-floor").value.trim();
+      const ceil = document.getElementById("area-ceil").value.trim();
+      if (!title || !floor || !ceil) return;
+
+      state.areas.push({
+        id: crypto.randomUUID(),
+        title,
+        floor,
+        ceil,
+        debt: 0,
+        lastDoneAt: null,
+        todayStatus: null
+      });
+      e.target.reset();
+      renderAreas();
+      await saveState();
+    });
+
+    document.getElementById("next-door-note").addEventListener("change", async (e) => {
+      state.nextDoorNote = e.target.value;
+      await saveState();
+    });
+
+    let remaining = 300;
+    let intervalId = null;
+    const display = document.getElementById("timer-display");
+    const modeLabel = document.getElementById("timer-mode-label");
+    const toggleBtn = document.getElementById("timer-toggle");
+
+    function paintTimer() {
+      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
+      display.textContent = `${m}:${s}`;
+    }
+
+    document.querySelectorAll("button[data-sec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearInterval(intervalId);
+        intervalId = null;
+        toggleBtn.textContent = "Başlat";
+        remaining = Number(btn.dataset.sec);
+        modeLabel.textContent = btn.dataset.label;
+        paintTimer();
+      });
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        toggleBtn.textContent = "Başlat";
+        return;
+      }
+      toggleBtn.textContent = "Duraklat";
+      intervalId = setInterval(() => {
+        if (remaining > 0) {
+          remaining -= 1;
+          paintTimer();
+        } else {
+          clearInterval(intervalId);
+          intervalId = null;
+          toggleBtn.textContent = "Başlat";
+        }
+      }, 1000);
+    });
+
+    document.getElementById("timer-reset").addEventListener("click", () => {
+      clearInterval(intervalId);
+      intervalId = null;
+      toggleBtn.textContent = "Başlat";
+      remaining = 300;
+      modeLabel.textContent = "5 dk Başlangıç";
+      paintTimer();
+    });
+  </script>
 </body>
 </html>
